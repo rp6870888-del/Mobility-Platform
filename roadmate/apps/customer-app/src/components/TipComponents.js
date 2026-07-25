@@ -305,6 +305,8 @@ const styles = StyleSheet.create({
   tipCardImg: {
     width: '100%',
     height: 160,
+    objectFit: 'cover',
+    objectPosition: 'center top',
   },
   tipCardBadgeRow: {
     position: 'absolute',

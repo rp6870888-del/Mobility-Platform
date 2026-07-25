@@ -9,7 +9,8 @@ import {
   TextInput, 
   Alert, 
   Dimensions, 
-  Image 
+  Image,
+  Linking
 } from 'react-native';
 import { 
   ProfileHeader, 
@@ -97,6 +98,7 @@ export default function PersonalizedScreen({
   const [infoModal, setInfoModal] = useState(null); // null | 'privacy' | 'security' | 'terms' | 'policy'
 
   // ── SUPPORT MODALS STATE ──
+  const [contactModal, setContactModal] = useState(false);
   const [faqModal, setFaqModal] = useState(false);
   const [faqExpanded, setFaqExpanded] = useState({});
 
@@ -437,12 +439,7 @@ export default function PersonalizedScreen({
             icon="📞"
             label="Contact Support"
             description="Speak directly to our support agents"
-            onPress={() => {
-              Alert.alert('Contact Support', 'Speak to our support team:\n\n📞 +1 (800) 123-4567\n✉️ support@roadmate.com', [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Call Now', onPress: () => Alert.alert('Dialing Support', 'Connecting call to customer care...') }
-              ]);
-            }}
+            onPress={() => setContactModal(true)}
           />
 
           <SettingItem 
@@ -788,6 +785,122 @@ export default function PersonalizedScreen({
 
             <TouchableOpacity onPress={() => setInfoModal(null)} style={styles.permissionsDoneBtn}>
               <Text style={styles.permissionsDoneBtnText}>Dismiss</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* CONTACT SUPPORT MODAL */}
+      <Modal visible={contactModal} transparent animationType="fade">
+        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setContactModal(false)}>
+          <View style={[styles.modalCard, { width: '88%', maxWidth: 380 }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <Text style={styles.modalTitle}>Contact Support Desk</Text>
+              <TouchableOpacity onPress={() => setContactModal(false)} style={{ padding: 4 }}>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: '#64748B' }}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={{ fontSize: 12, color: '#64748B', marginBottom: 16, lineHeight: 18 }}>
+              Our customer care team is available 24/7. Tap any option below to connect with us.
+            </Text>
+
+            {/* Option 1: Phone */}
+            <TouchableOpacity
+              onPress={() => {
+                Linking.openURL('tel:+18001234567').catch(() => {
+                  Alert.alert('Contact Hotline', 'Dial: +1 (800) 123-4567');
+                });
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: '#EFF6FF',
+                borderWidth: 1,
+                borderColor: '#BFDBFE',
+                borderRadius: 14,
+                padding: 14,
+                marginBottom: 12,
+                gap: 12
+              }}
+              activeOpacity={0.75}
+            >
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#2563EB', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 18 }}>📞</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#1E293B' }}>Call Support Helpline</Text>
+                <Text style={{ fontSize: 12, color: '#2563EB', fontWeight: '700', marginTop: 2 }}>+1 (800) 123-4567</Text>
+              </View>
+              <Text style={{ fontSize: 13, color: '#2563EB', fontWeight: '800' }}>Call →</Text>
+            </TouchableOpacity>
+
+            {/* Option 2: Email */}
+            <TouchableOpacity
+              onPress={() => {
+                Linking.openURL('mailto:support@roadmate.com').catch(() => {
+                  Alert.alert('Email Support', 'Email: support@roadmate.com');
+                });
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: '#ECFDF5',
+                borderWidth: 1,
+                borderColor: '#A7F3D0',
+                borderRadius: 14,
+                padding: 14,
+                marginBottom: 12,
+                gap: 12
+              }}
+              activeOpacity={0.75}
+            >
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#059669', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 18 }}>✉️</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#1E293B' }}>Email Support Desk</Text>
+                <Text style={{ fontSize: 12, color: '#059669', fontWeight: '700', marginTop: 2 }}>support@roadmate.com</Text>
+              </View>
+              <Text style={{ fontSize: 13, color: '#059669', fontWeight: '800' }}>Mail →</Text>
+            </TouchableOpacity>
+
+            {/* Option 3: WhatsApp */}
+            <TouchableOpacity
+              onPress={() => {
+                Linking.openURL('https://wa.me/919876543210').catch(() => {
+                  Alert.alert('WhatsApp Support', 'WhatsApp: +91 98765 43210');
+                });
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: '#F0FDF4',
+                borderWidth: 1,
+                borderColor: '#BBF7D0',
+                borderRadius: 14,
+                padding: 14,
+                marginBottom: 16,
+                gap: 12
+              }}
+              activeOpacity={0.75}
+            >
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#16A34A', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 18 }}>💬</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#1E293B' }}>Chat on WhatsApp</Text>
+                <Text style={{ fontSize: 12, color: '#16A34A', fontWeight: '700', marginTop: 2 }}>Instant live messaging</Text>
+              </View>
+              <Text style={{ fontSize: 13, color: '#16A34A', fontWeight: '800' }}>Chat →</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              onPress={() => setContactModal(false)} 
+              style={styles.permissionsDoneBtn}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.permissionsDoneBtnText}>Close</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>

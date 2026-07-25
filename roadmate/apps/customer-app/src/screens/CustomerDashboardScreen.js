@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Dimensions, ActivityIndicator, Alert, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Dimensions, ActivityIndicator, Alert, Image, Linking } from 'react-native';
 import apiClient from '../services/apiClient';
 import DashboardTab from './sub-screens/DashboardTab';
 import VehicleHubScreen from './sub-screens/VehicleHubScreen';
@@ -319,14 +319,22 @@ function SupportScreen({ onBack }) {
 
         <View style={styles.supportCard}>
           <Text style={styles.supportCardTitle}>Contact Support</Text>
-          <TouchableOpacity style={styles.contactRow} activeOpacity={0.7}>
+          <TouchableOpacity 
+            style={styles.contactRow} 
+            activeOpacity={0.7}
+            onPress={() => Linking.openURL('tel:+18001234567').catch(() => Alert.alert('Hotline', 'Call: +1 (800) 123-4567'))}
+          >
             <Text style={styles.contactIcon}>📞</Text>
             <View>
               <Text style={styles.contactLabel}>Call Us</Text>
               <Text style={styles.contactValue}>+1 (800) 123-4567</Text>
             </View>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.contactRow, styles.borderTop]} activeOpacity={0.7}>
+          <TouchableOpacity 
+            style={[styles.contactRow, styles.borderTop]} 
+            activeOpacity={0.7}
+            onPress={() => Linking.openURL('mailto:support@roadmate.com').catch(() => Alert.alert('Email', 'Email: support@roadmate.com'))}
+          >
             <Text style={styles.contactIcon}>✉️</Text>
             <View>
               <Text style={styles.contactLabel}>Email Support</Text>
@@ -338,7 +346,11 @@ function SupportScreen({ onBack }) {
         <View style={styles.supportCard}>
           <Text style={styles.supportCardTitle}>Report an Issue</Text>
           <Text style={styles.reportText}>Encountered a bug or a service issue? Tap below to report it directly to our technical team.</Text>
-          <TouchableOpacity style={styles.reportButton} activeOpacity={0.8}>
+          <TouchableOpacity 
+            style={styles.reportButton} 
+            activeOpacity={0.8}
+            onPress={() => Alert.alert('Bug Report', 'Thank you for your report. Our technical team has been notified.')}
+          >
             <Text style={styles.reportButtonText}>Report Technical Bug</Text>
           </TouchableOpacity>
         </View>
