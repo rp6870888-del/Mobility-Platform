@@ -566,12 +566,15 @@ const styles = StyleSheet.create({
   heroSection: {
     height: 220,
     position: 'relative',
+    overflow: 'hidden',
     backgroundColor: '#0F172A',
   },
   heroImage: {
     width: '100%',
     height: '100%',
-    resizeMode: 'cover',
+    objectFit: 'cover',
+    objectPosition: 'center top',
+    transform: [{ scale: 1.32 }],
   },
   heroGradient: {
     ...StyleSheet.absoluteFillObject,

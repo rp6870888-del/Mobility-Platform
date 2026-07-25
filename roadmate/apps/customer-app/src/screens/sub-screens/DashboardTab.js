@@ -1031,7 +1031,7 @@ const styles = StyleSheet.create({
   },
   serviceImageContainer: {
     width: '100%',
-    aspectRatio: 16 / 10,
+    aspectRatio: 16 / 8.5,
     overflow: 'hidden',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
     height: '100%',
     objectFit: 'cover',
     objectPosition: 'center top',
-    transform: [{ scale: 1.08 }],
+    transform: [{ scale: 1.32 }],
   },
   serviceBadge: {
     position: 'absolute',

@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   categoryImageContainer: {
     width: '100%',
-    aspectRatio: 16 / 10,
+    aspectRatio: 16 / 8.5,
     position: 'relative',
     overflow: 'hidden',
     borderTopLeftRadius: 19,
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     height: '100%',
     objectFit: 'cover',
     objectPosition: 'center top',
-    transform: [{ scale: 1.08 }],
+    transform: [{ scale: 1.32 }],
   },
   vendorCountBadge: {
     position: 'absolute',

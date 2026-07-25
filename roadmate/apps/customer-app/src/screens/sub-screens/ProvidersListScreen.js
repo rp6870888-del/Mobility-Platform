@@ -440,12 +440,15 @@ const styles = StyleSheet.create({
     height: 140,
     width: '100%',
     position: 'relative',
+    overflow: 'hidden',
     backgroundColor: '#F1F5F9',
   },
   cardImage: {
     width: '100%',
     height: '100%',
-    resizeMode: 'cover',
+    objectFit: 'cover',
+    objectPosition: 'center top',
+    transform: [{ scale: 1.32 }],
   },
   emergencyTag: {
     position: 'absolute',
