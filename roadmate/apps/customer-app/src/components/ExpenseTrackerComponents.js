@@ -449,12 +449,13 @@ const styles = StyleSheet.create({
 });
 
 // ── FLOATING ACTION BUTTON (FAB) ──
-export function FloatingActionButton({ onPress, label = '+ Add', icon = '➕', color = '#2563EB' }) {
+export function FloatingActionButton({ onPress, label = '+ Add', icon = '➕', color = '#2563EB', bottomOffset = 24, style }) {
   return (
     <TouchableOpacity
       style={[
         fabStyles.fab,
-        { backgroundColor: color }
+        { backgroundColor: color, bottom: bottomOffset },
+        style
       ]}
       onPress={onPress}
       activeOpacity={0.85}
@@ -469,18 +470,19 @@ const fabStyles = StyleSheet.create({
   fab: {
     position: 'absolute',
     bottom: 24,
-    right: 20,
+    right: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 18,
+    justifyContent: 'center',
+    height: 48,
+    paddingHorizontal: 20,
     borderRadius: 30,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 8,
-    zIndex: 99,
+    shadowRadius: 8,
+    elevation: 10,
+    zIndex: 100,
     gap: 8,
   },
   fabIcon: {

@@ -31,6 +31,7 @@ export default function PersonalizedScreen({
   onLogout, 
   onOpenDoc, 
   onOpenVehicle,
+  onNavigateHome,
   savedProviderIds = [],
   toggleSaveProvider,
   onSelectProvider,
@@ -225,35 +226,29 @@ export default function PersonalizedScreen({
           </View>
           
           <View style={styles.statsRow}>
-            <View style={styles.statBox}>
+            <TouchableOpacity 
+              style={styles.statBox}
+              onPress={() => onNavigateHome && onNavigateHome({ scrollToSection: 'myVehicles' })}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`View all ${vehicles.length} vehicles`}
+            >
               <Text style={styles.statNumber}>{vehicles.length}</Text>
               <Text style={styles.statLabel}>Total Vehicles</Text>
-            </View>
-            <View style={[styles.statBox, styles.borderLeft]}>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              style={[styles.statBox, styles.borderLeft]}
+              onPress={() => onNavigateHome && onNavigateHome({ scrollToSection: 'myVehicles' })}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`View all ${vehicles.filter(v => (v.status || '').toLowerCase() === 'active' || !v.status || v.status === 'Active').length} active vehicles`}
+            >
               <Text style={styles.statNumber}>
-                {vehicles.filter(v => v.status === 'Active' || !v.status).length}
+                {vehicles.filter(v => (v.status || '').toLowerCase() === 'active' || !v.status || v.status === 'Active').length}
               </Text>
               <Text style={styles.statLabel}>Active Vehicles</Text>
-            </View>
+            </TouchableOpacity>
           </View>
-
-          {/* Quick list of vehicles */}
-          {vehicles.length > 0 ? (
-            <View style={{ marginTop: 12 }}>
-              {vehicles.map((v) => (
-                <PremiumVehicleCard
-                  key={v.id}
-                  vehicle={v}
-                  onPress={() => onOpenVehicle && onOpenVehicle(v.id)}
-                  onOpenDoc={(docKey) => onOpenDoc && onOpenDoc(docKey, v.id)}
-                />
-              ))}
-            </View>
-          ) : (
-            <View style={styles.emptyVehiclesBox}>
-              <Text style={styles.emptyText}>No registered vehicles found.</Text>
-            </View>
-          )}
         </View>
 
         {/* ── DRIVING LICENSES SUMMARY (new multi-license module) ── */}
@@ -265,52 +260,7 @@ export default function PersonalizedScreen({
           />
         </View>
 
-        {/* ── SAVED SERVICES SECTION ── */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Saved Services</Text>
-          {savedVendors.length > 0 ? (
-            <View style={styles.savedServicesList}>
-              {savedVendors.map((vendor) => (
-                <View key={vendor.id} style={styles.savedServiceCard}>
-                  <View style={styles.savedServiceTop}>
-                    <View style={styles.savedServiceLeft}>
-                      <View style={styles.savedServiceImgFrame}>
-                        <Text style={styles.savedServiceEmoji}>
-                          {vendor.category === 'Car Wash' ? '🫧' : vendor.category === 'Towing' ? '🛻' : '🔧'}
-                        </Text>
-                      </View>
-                      <View style={styles.savedServiceTextGroup}>
-                        <Text style={styles.savedServiceName} numberOfLines={1}>{vendor.name}</Text>
-                        <Text style={styles.savedServiceSub}>{vendor.category} · {vendor.distance} km</Text>
-                        <Text style={styles.savedServiceRating}>⭐ {vendor.rating} ({vendor.reviews} reviews)</Text>
-                      </View>
-                    </View>
-                    <TouchableOpacity 
-                      onPress={() => toggleSaveProvider(vendor.id)}
-                      style={styles.savedServiceRemoveBtn}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={styles.savedServiceRemoveText}>✕</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <TouchableOpacity 
-                    onPress={() => onSelectProvider(vendor)}
-                    style={styles.savedServiceDetailBtn}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={styles.savedServiceDetailBtnText}>View Details</Text>
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </View>
-          ) : (
-            <View style={styles.emptySavedBox}>
-              <Text style={styles.emptySavedEmoji}>⭐</Text>
-              <Text style={styles.emptySavedText}>No saved services yet</Text>
-              <Text style={styles.emptySavedSub}>Your bookmarked providers will appear here for quick access.</Text>
-            </View>
-          )}
-        </View>
+
 
         {/* ── NOTIFICATION SETTINGS ── */}
         <View style={styles.sectionCard}>
@@ -1105,7 +1055,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#EFF2F5',
     paddingVertical: 12,
-    marginBottom: 12,
+    marginBottom: 0,
   },
   statBox: {
     flex: 1,

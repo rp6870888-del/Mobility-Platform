@@ -251,9 +251,9 @@ export default function DashboardTab({
         </View>
 
         {/* ── 1. MY VEHICLES SECTION ── */}
-        <View style={[styles.sectionHeader, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
+        <View style={[styles.sectionHeader, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }]}>
           <Text style={styles.sectionTitle}>My Vehicles</Text>
-          <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} vehicles={vehicles} darkTheme={true} />
+          <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} vehicles={vehicles} darkTheme={false} />
         </View>
 
         <ScrollView
@@ -263,7 +263,13 @@ export default function DashboardTab({
         >
           {filteredVehicles.length === 0 ? (
             <View style={styles.emptyVehiclesBox}>
-              <Text style={styles.emptyVehiclesText}>No vehicles found in this category.</Text>
+              <Text style={styles.emptyVehiclesText}>
+                {selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler'
+                  ? 'No two-wheelers added yet.'
+                  : selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler'
+                  ? 'No four-wheelers added yet.'
+                  : 'No vehicles added yet.'}
+              </Text>
             </View>
           ) : (
             filteredVehicles.map((v) => {

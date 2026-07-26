@@ -1,6 +1,6 @@
 // roadmate/apps/customer-app/src/screens/sub-screens/ServicesHomeScreen.js
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Dimensions, Image, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Dimensions, Modal } from 'react-native';
 import { categories, providers } from '../../services/serviceMockData';
 import { CategorySection } from '../../components/ServiceComponents';
 
@@ -8,6 +8,23 @@ const { width } = Dimensions.get('window');
 
 export default function ServicesHomeScreen({ onBack, onSelectCategory, savedProviderIds, toggleSaveProvider, onSelectProvider }) {
   const [search, setSearch] = useState('');
+  const [comingSoonModal, setComingSoonModal] = useState({ visible: false, title: '', message: '' });
+
+  const handleCategorySelect = (catId, catObj) => {
+    const isComingSoon = catObj?.comingSoon || catId === 'Two Wheelers' || catId === 'Four Wheelers';
+    if (isComingSoon) {
+      const msg = catObj?.comingSoonMessage || (catId === 'Two Wheelers' 
+        ? 'Two Wheeler showrooms will be available soon.' 
+        : 'Four Wheeler showrooms will be available soon.');
+      setComingSoonModal({
+        visible: true,
+        title: 'Coming Soon',
+        message: msg
+      });
+    } else {
+      onSelectCategory(catId);
+    }
+  };
 
   // Structured service categories lists
   const serviceSections = [
@@ -30,8 +47,8 @@ export default function ServicesHomeScreen({ onBack, onSelectCategory, savedProv
     {
       title: 'Showrooms',
       items: [
-        { id: 'Two Wheelers', name: 'Two Wheelers', emoji: '🏍️', accent: '#8B5CF6', bg: '#F5F3FF', count: 4, description: 'New bikes showroom, test drives & bookings', image: require('../../../assets/vehicle_placeholder.png') },
-        { id: 'Four Wheelers', name: 'Four Wheelers', emoji: '🚘', accent: '#EF4444', bg: '#FEF2F2', count: 2, description: 'New cars showroom, EV bookings & specs', image: require('../../../assets/vehicle_placeholder.png') },
+        { id: 'Two Wheelers', name: 'Two Wheelers', emoji: '🏍️', accent: '#8B5CF6', bg: '#F5F3FF', comingSoon: true, comingSoonMessage: 'Two Wheeler showrooms will be available soon.', description: 'New bikes showroom, test drives & bookings', image: require('../../../assets/vehicle_placeholder.png') },
+        { id: 'Four Wheelers', name: 'Four Wheelers', emoji: '🚘', accent: '#EF4444', bg: '#FEF2F2', comingSoon: true, comingSoonMessage: 'Four Wheeler showrooms will be available soon.', description: 'New cars showroom, EV bookings & specs', image: require('../../../assets/vehicle_placeholder.png') },
         { id: 'Service Center', name: 'Service Center', emoji: '🏬', accent: '#6366F1', bg: '#EEF2FF', count: 6, description: 'Brand authorized workshop & checkups', image: require('../../../assets/services_images/service center.jpg') },
       ]
     }
@@ -132,7 +149,7 @@ export default function ServicesHomeScreen({ onBack, onSelectCategory, savedProv
             key={idx}
             title={section.title}
             items={section.items}
-            onSelectCategory={onSelectCategory}
+            onSelectCategory={handleCategorySelect}
           />
         ))}
 
@@ -143,6 +160,35 @@ export default function ServicesHomeScreen({ onBack, onSelectCategory, savedProv
         )}
 
       </ScrollView>
+
+      {/* ── COMING SOON MODAL ── */}
+      <Modal
+        visible={comingSoonModal.visible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setComingSoonModal({ visible: false, title: '', message: '' })}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setComingSoonModal({ visible: false, title: '', message: '' })}
+        >
+          <View style={styles.modalContent} onStartShouldSetResponder={() => true}>
+            <View style={styles.modalIconBox}>
+              <Text style={styles.modalIcon}>⏳</Text>
+            </View>
+            <Text style={styles.modalTitle}>{comingSoonModal.title}</Text>
+            <Text style={styles.modalMessage}>{comingSoonModal.message}</Text>
+            <TouchableOpacity
+              style={styles.modalButton}
+              onPress={() => setComingSoonModal({ visible: false, title: '', message: '' })}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.modalButtonText}>Got It</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
@@ -349,5 +395,65 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontSize: 14,
     fontWeight: '600',
+  },
+
+  // Modal styles for Coming Soon
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  modalContent: {
+    width: '100%',
+    maxWidth: 320,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 24,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 8,
+  },
+  modalIconBox: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#F5F3FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalIcon: {
+    fontSize: 26,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#1E293B',
+    marginBottom: 8,
+  },
+  modalMessage: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#64748B',
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 20,
+  },
+  modalButton: {
+    width: '100%',
+    backgroundColor: '#2563EB',
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: 'center',
+  },
+  modalButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
   },
 });

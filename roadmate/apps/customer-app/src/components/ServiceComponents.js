@@ -6,22 +6,31 @@ const { width } = Dimensions.get('window');
 
 // ── SERVICE CATEGORY CARD ──
 export const ServiceCategoryCard = React.memo(function ServiceCategoryCard({ cat, onPress }) {
+  const isComingSoon = cat.comingSoon || cat.id === 'Two Wheelers' || cat.id === 'Four Wheelers';
+
   return (
     <TouchableOpacity
-      onPress={onPress}
+      onPress={() => onPress && onPress(cat)}
       style={styles.categoryCard}
-      activeOpacity={0.9}
+      activeOpacity={0.85}
+      accessibilityLabel={isComingSoon ? `${cat.name} Showrooms, Coming Soon` : `${cat.name}`}
     >
-      {/* Clean Top Image Area with vendor-count badge */}
+      {/* Clean Top Image Area with vendor-count or Coming Soon badge */}
       <View style={styles.categoryImageContainer}>
         <Image
           source={cat.image}
-          style={styles.categoryImage}
+          style={[styles.categoryImage, isComingSoon && styles.comingSoonImage]}
           resizeMode="cover"
         />
-        <View style={styles.vendorCountBadge}>
-          <Text style={styles.vendorCountText}>{cat.count || 0} vendors</Text>
-        </View>
+        {isComingSoon ? (
+          <View style={styles.comingSoonBadge}>
+            <Text style={styles.comingSoonText}>Coming Soon</Text>
+          </View>
+        ) : (
+          <View style={styles.vendorCountBadge}>
+            <Text style={styles.vendorCountText}>{cat.count || 0} vendors</Text>
+          </View>
+        )}
       </View>
 
       {/* Service Name Below Image */}
@@ -46,7 +55,7 @@ export const CategorySection = React.memo(function CategorySection({ title, item
           <ServiceCategoryCard
             key={cat.id}
             cat={cat}
-            onPress={() => onSelectCategory(cat.id)}
+            onPress={(item) => onSelectCategory(item.id || item, item)}
           />
         ))}
       </View>
@@ -147,6 +156,29 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 9.5,
     fontWeight: '700',
+  },
+  comingSoonBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    backgroundColor: '#8B5CF6',
+    borderRadius: 12,
+    paddingVertical: 3.5,
+    paddingHorizontal: 9,
+    shadowColor: '#8B5CF6',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  comingSoonText: {
+    color: '#FFFFFF',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.2,
+  },
+  comingSoonImage: {
+    opacity: 0.75,
   },
   categoryInfoBlock: {
     paddingVertical: 10,

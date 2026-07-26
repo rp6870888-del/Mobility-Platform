@@ -109,17 +109,28 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
   const monthly6 = analyticsData?.last6Months || calculateMonthlyFuelCost(enrichedLogs);
   const vehicleWiseMileage = getVehicleWiseMileage(enrichedLogs, vehicles);
 
+  // ── Derived: form vehicles matching active vehicle category filter ──
+  const availableFormVehicles = editingEntryId 
+    ? vehicles 
+    : filterVehicles(vehicles, selectedFilter);
+
   // ── Form helpers ──
   const openAddModal = () => {
     setEditingEntryId(null);
-    setFormVehicleId(vehicles[0]?.id || '');
+    const matchingVehicles = filterVehicles(vehicles, selectedFilter);
+    if (matchingVehicles.length >= 1) {
+      setFormVehicleId(matchingVehicles[0].id);
+      setFormFuelType(matchingVehicles[0].fuel || matchingVehicles[0].fuelType || 'Petrol');
+    } else {
+      setFormVehicleId('');
+      setFormFuelType('Petrol');
+    }
     setFormDate(new Date().toISOString().substring(0, 10));
     setFormOdometer('');
     setFormQuantity('');
     setFormCost('');
     setFormPricePerLitre('');
     setFormStation('');
-    setFormFuelType('Petrol');
     setFormNotes('');
     setEntryModalOpen(true);
   };
@@ -378,7 +389,9 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
       </ScrollView>
 
       {/* ── FLOATING ACTION BUTTON ── */}
-      <FloatingActionButton onPress={openAddModal} label="Log Fuel" icon="⛽" color="#EF4444" />
+      {!loading && (
+        <FloatingActionButton onPress={openAddModal} label="Log Fuel" icon="⛽" color="#EF4444" bottomOffset={24} />
+      )}
 
       {/* ── ADD / EDIT FUEL ENTRY MODAL ── */}
       <Modal visible={entryModalOpen} transparent animationType="slide" onRequestClose={() => setEntryModalOpen(false)}>
@@ -391,21 +404,33 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
             <ScrollView showsVerticalScrollIndicator={false}>
 
               {/* Vehicle */}
-              <Text style={styles.inputLabel}>Vehicle</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }} contentContainerStyle={{ gap: 8 }}>
-                {vehicles.map(v => (
-                  <TouchableOpacity
-                    key={v.id}
-                    style={[styles.vehiclePill, formVehicleId === v.id && styles.vehiclePillActive]}
-                    onPress={() => { setFormVehicleId(v.id); setFormFuelType(v.fuelType || 'Petrol'); }}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={[styles.vehiclePillText, formVehicleId === v.id && { color: '#FFF' }]}>
-                      {v.name || v.model}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              <Text style={styles.inputLabel}>Vehicle *</Text>
+              {availableFormVehicles.length === 0 ? (
+                <View style={{ backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FCA5A5', borderRadius: 12, padding: 12, marginBottom: 14 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#991B1B', textAlign: 'center' }}>
+                    {selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler'
+                      ? 'No two-wheelers are available. Add a two-wheeler first.'
+                      : selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler'
+                      ? 'No four-wheelers are available. Add a four-wheeler first.'
+                      : 'No vehicles are available. Add a vehicle first.'}
+                  </Text>
+                </View>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }} contentContainerStyle={{ gap: 8 }}>
+                  {availableFormVehicles.map(v => (
+                    <TouchableOpacity
+                      key={v.id}
+                      style={[styles.vehiclePill, formVehicleId === v.id && styles.vehiclePillActive]}
+                      onPress={() => { setFormVehicleId(v.id); setFormFuelType(v.fuel || v.fuelType || 'Petrol'); }}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={[styles.vehiclePillText, formVehicleId === v.id && { color: '#FFF' }]}>
+                        {v.name || v.model}{v.number ? ` — ${v.number}` : ''}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
 
               {/* Fuel Type */}
               <Text style={styles.inputLabel}>Fuel Type</Text>
@@ -538,7 +563,7 @@ const styles = StyleSheet.create({
 
   // Body
   body: { flex: 1 },
-  bodyContent: { padding: 16, paddingBottom: 32 },
+  bodyContent: { padding: 16, paddingBottom: 150 },
 
   // Loader
   loaderBox: { alignItems: 'center', paddingVertical: 60 },

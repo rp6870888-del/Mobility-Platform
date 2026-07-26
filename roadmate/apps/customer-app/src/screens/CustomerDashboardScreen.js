@@ -564,6 +564,17 @@ export default function CustomerDashboardScreen({ navigation }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerX = useRef(new Animated.Value(-285)).current;
   const drawerBgOpacity = useRef(new Animated.Value(0)).current;
+  const pageScrollRef = useRef(null);
+
+  const handleNavigateHome = useCallback((opts = {}) => {
+    setScreen(null);
+    setTab('home');
+    setTimeout(() => {
+      if (pageScrollRef.current) {
+        pageScrollRef.current.scrollTo({ y: 0, animated: true });
+      }
+    }, 50);
+  }, []);
 
   // Drawer tracker dropdown
   const [trackerDropdownOpen, setTrackerDropdownOpen] = useState(false);
@@ -1117,6 +1128,13 @@ export default function CustomerDashboardScreen({ navigation }) {
           <ServicesHomeScreen
             onBack={() => setTab('home')}
             onSelectCategory={(cat) => {
+              if (cat === 'Two Wheelers' || cat === 'Four Wheelers') {
+                const msg = cat === 'Two Wheelers' 
+                  ? 'Two Wheeler showrooms will be available soon.' 
+                  : 'Four Wheeler showrooms will be available soon.';
+                Alert.alert('Coming Soon', msg, [{ text: 'Got It' }]);
+                return;
+              }
               setServiceCategory(cat);
               setScreen('providers');
             }}
@@ -1140,6 +1158,7 @@ export default function CustomerDashboardScreen({ navigation }) {
               setActiveVehicleId(id);
               setScreen('vehicle-detail');
             }}
+            onNavigateHome={handleNavigateHome}
             savedProviderIds={savedProviderIds}
             toggleSaveProvider={toggleSaveProvider}
             onSelectProvider={(p) => {
@@ -1179,31 +1198,50 @@ export default function CustomerDashboardScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <ScrollView
-        style={styles.pageScroll}
-        contentContainerStyle={[
-          styles.pageScrollContent,
-          !screen && styles.pageScrollWithBottomNav
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        {isOffline && (
-          <View style={styles.offlineBanner}>
-            <Text style={styles.offlineText}>⚠️ Working Offline. Check connection.</Text>
-            <TouchableOpacity onPress={simulateRetry} style={styles.retryButton} disabled={isRetrying}>
-              {isRetrying ? (
-                <ActivityIndicator size="small" color="white" />
-              ) : (
-                <Text style={styles.retryButtonText}>Retry</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        )}
-        {/* Active screen content */}
-        <View style={styles.mainContainer}>
+      {screen ? (
+        <View style={{ flex: 1 }}>
+          {isOffline && (
+            <View style={styles.offlineBanner}>
+              <Text style={styles.offlineText}>⚠️ Working Offline. Check connection.</Text>
+              <TouchableOpacity onPress={simulateRetry} style={styles.retryButton} disabled={isRetrying}>
+                {isRetrying ? (
+                  <ActivityIndicator size="small" color="white" />
+                ) : (
+                  <Text style={styles.retryButtonText}>Retry</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
           {renderContent()}
         </View>
-      </ScrollView>
+      ) : (
+        <ScrollView
+          ref={pageScrollRef}
+          style={styles.pageScroll}
+          contentContainerStyle={[
+            styles.pageScrollContent,
+            styles.pageScrollWithBottomNav
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          {isOffline && (
+            <View style={styles.offlineBanner}>
+              <Text style={styles.offlineText}>⚠️ Working Offline. Check connection.</Text>
+              <TouchableOpacity onPress={simulateRetry} style={styles.retryButton} disabled={isRetrying}>
+                {isRetrying ? (
+                  <ActivityIndicator size="small" color="white" />
+                ) : (
+                  <Text style={styles.retryButtonText}>Retry</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
+          {/* Active screen content */}
+          <View style={styles.mainContainer}>
+            {renderContent()}
+          </View>
+        </ScrollView>
+      )}
 
       {/* Custom Bottom Nav Bar - FIXED AT BOTTOM */}
       {!screen && (

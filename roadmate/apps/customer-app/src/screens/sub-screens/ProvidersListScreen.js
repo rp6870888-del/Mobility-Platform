@@ -219,19 +219,6 @@ export default function ProvidersListScreen({ category, onBack, onSelect, savedP
                       <Text style={styles.metaText}>{p.hours}</Text>
                     </View>
                   </View>
-
-                  {/* Estimated Pricing & Duration banner */}
-                  <View style={styles.estimateBanner}>
-                    <View style={styles.estColumn}>
-                      <Text style={styles.estLabel}>ESTIMATED PRICE</Text>
-                      <Text style={styles.estValue}>₹{p.price}</Text>
-                    </View>
-                    <View style={styles.estDivider} />
-                    <View style={styles.estColumn}>
-                      <Text style={styles.estLabel}>ESTIMATED TIME</Text>
-                      <Text style={styles.estValue}>{p.duration}</Text>
-                    </View>
-                  </View>
                 </View>
               </TouchableOpacity>
             );

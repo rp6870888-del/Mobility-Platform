@@ -116,10 +116,20 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
     return new Date(b.date) - new Date(a.date);
   });
 
+  // ── Derived: form vehicles matching the selected vehicle category filter ──
+  const availableFormVehicles = editingExpenseId 
+    ? vehicles 
+    : filterVehicles(vehicles, selectedFilter);
+
   // ── Add / Edit form helpers ──
   const openAddModal = () => {
     setEditingExpenseId(null);
-    setFormVehicleId(vehicles[0]?.id || '');
+    const matchingVehicles = filterVehicles(vehicles, selectedFilter);
+    if (matchingVehicles.length >= 1) {
+      setFormVehicleId(matchingVehicles[0].id);
+    } else {
+      setFormVehicleId('');
+    }
     setFormCategory('Fuel');
     setFormAmount('');
     setFormDate(new Date().toISOString().substring(0, 10));
@@ -134,34 +144,53 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
     setFormCategory(exp.category);
     setFormAmount(String(exp.amount));
     setFormDate(exp.date);
-    setFormVendor(exp.vendor);
+    setFormVendor(exp.vendor || '');
     setFormDescription(exp.description || '');
     setExpenseModalOpen(true);
   };
 
   const handleSubmitExpense = async () => {
-    if (!formAmount || !formDate || !formVendor) {
-      Alert.alert('Missing Fields', 'Please fill Amount, Date, and Vendor.'); return;
+    if (!formVehicleId) {
+      const isTwoW = selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler';
+      const isFourW = selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler';
+      const msg = isTwoW 
+        ? 'No two-wheelers are available. Add a two-wheeler first.' 
+        : isFourW 
+        ? 'No four-wheelers are available. Add a four-wheeler first.' 
+        : 'Please select a vehicle.';
+      Alert.alert('Vehicle Required', msg);
+      return;
     }
-    const vehicle = vehicles.find(v => v.id === formVehicleId) || vehicles[0];
+
+    if (!formAmount || isNaN(parseFloat(formAmount)) || parseFloat(formAmount) <= 0) {
+      Alert.alert('Invalid Amount', 'Please enter a valid expense amount.');
+      return;
+    }
+
+    if (!formDate) {
+      Alert.alert('Date Required', 'Please enter a valid date.');
+      return;
+    }
+
+    const vehicle = vehicles.find(v => v.id === formVehicleId) || availableFormVehicles.find(v => v.id === formVehicleId);
     setSubmitting(true);
     try {
       const payload = {
         vehicleId:   formVehicleId,
-        vehicleName: vehicle?.name || vehicle?.model || 'Unknown',
+        vehicleName: vehicle ? `${vehicle.name || vehicle.model}${vehicle.number ? ' (' + vehicle.number + ')' : ''}` : 'Vehicle',
         category:    formCategory,
         amount:      parseFloat(formAmount),
         date:        formDate,
-        vendor:      formVendor,
+        vendor:      formVendor || 'General',
         description: formDescription,
         source:      'Manual'
       };
       if (editingExpenseId) {
         await updateExpense(editingExpenseId, payload);
-        Alert.alert('Updated', 'Expense has been updated.');
+        Alert.alert('Updated', 'Expense has been updated successfully.');
       } else {
         await addExpense(payload);
-        Alert.alert('Added', 'Expense has been recorded.');
+        Alert.alert('Added', `Expense recorded for ${vehicle?.name || vehicle?.model || 'the vehicle'}.`);
       }
       setExpenseModalOpen(false);
       reloadData();
@@ -376,7 +405,9 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
       </ScrollView>
 
       {/* ── FLOATING ACTION BUTTON ── */}
-      <FloatingActionButton onPress={openAddModal} label="Add Expense" icon="➕" color="#2563EB" />
+      {!loading && (
+        <FloatingActionButton onPress={openAddModal} label="Add Expense" icon="➕" color="#2563EB" bottomOffset={24} />
+      )}
 
       {/* ── ADD / EDIT EXPENSE MODAL ── */}
       <Modal visible={expenseModalOpen} transparent animationType="slide" onRequestClose={() => setExpenseModalOpen(false)}>
@@ -389,21 +420,33 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
 
             <ScrollView showsVerticalScrollIndicator={false}>
               {/* Vehicle selector */}
-              <Text style={styles.inputLabel}>Vehicle</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }} contentContainerStyle={{ gap: 8 }}>
-                {vehicles.map(v => (
-                  <TouchableOpacity
-                    key={v.id}
-                    style={[styles.vehiclePill, formVehicleId === v.id && styles.vehiclePillActive]}
-                    onPress={() => setFormVehicleId(v.id)}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={[styles.vehiclePillText, formVehicleId === v.id && { color: '#FFFFFF' }]}>
-                      {v.name || v.model}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              <Text style={styles.inputLabel}>Vehicle *</Text>
+              {availableFormVehicles.length === 0 ? (
+                <View style={styles.emptyFormVehicleBox}>
+                  <Text style={styles.emptyFormVehicleText}>
+                    {selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler'
+                      ? 'No two-wheelers are available. Add a two-wheeler first.'
+                      : selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler'
+                      ? 'No four-wheelers are available. Add a four-wheeler first.'
+                      : 'No vehicles are available. Add a vehicle first.'}
+                  </Text>
+                </View>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }} contentContainerStyle={{ gap: 8 }}>
+                  {availableFormVehicles.map(v => (
+                    <TouchableOpacity
+                      key={v.id}
+                      style={[styles.vehiclePill, formVehicleId === v.id && styles.vehiclePillActive]}
+                      onPress={() => setFormVehicleId(v.id)}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={[styles.vehiclePillText, formVehicleId === v.id && { color: '#FFFFFF' }]}>
+                        {v.name || v.model}{v.number ? ` — ${v.number}` : ''}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
 
               {/* Category selector */}
               <Text style={styles.inputLabel}>Category</Text>
@@ -467,9 +510,9 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
               />
 
               <TouchableOpacity
-                style={[styles.submitBtn, submitting && { opacity: 0.6 }]}
+                style={[styles.submitBtn, (submitting || !formVehicleId) && { opacity: 0.5 }]}
                 onPress={handleSubmitExpense}
-                disabled={submitting}
+                disabled={submitting || !formVehicleId}
                 activeOpacity={0.85}
               >
                 {submitting
@@ -538,7 +581,7 @@ const styles = StyleSheet.create({
 
   // Body
   body: { flex: 1 },
-  bodyContent: { padding: 16, paddingBottom: 32 },
+  bodyContent: { padding: 16, paddingBottom: 150 },
 
   // Loader
   loaderBox: { alignItems: 'center', paddingVertical: 60 },
@@ -577,6 +620,8 @@ const styles = StyleSheet.create({
   vehiclePill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 12, borderWidth: 1.5, borderColor: '#E2E8F0', backgroundColor: '#FFFFFF' },
   vehiclePillActive: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
   vehiclePillText: { fontSize: 12, fontWeight: '700', color: '#475569' },
+  emptyFormVehicleBox: { backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FCA5A5', borderRadius: 12, padding: 12, marginBottom: 14 },
+  emptyFormVehicleText: { fontSize: 12, fontWeight: '700', color: '#991B1B', textAlign: 'center' },
   catPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, borderWidth: 1.5, borderColor: '#E2E8F0', backgroundColor: '#FFFFFF' },
   catPillIcon: { fontSize: 13 },
   catPillText: { fontSize: 11, fontWeight: '700', color: '#475569' },
