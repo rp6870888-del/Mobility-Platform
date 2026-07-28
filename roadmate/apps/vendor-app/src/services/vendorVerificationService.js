@@ -1,3 +1,12 @@
+
+
+
+
+
+
+
+
+
 export const getVerificationStatusDetails = (status) => {
   const normStatus = (status || '').toString().toLowerCase();
 
@@ -5,9 +14,9 @@ export const getVerificationStatusDetails = (status) => {
     return {
       label: 'Verified Partner',
       description: 'Congratulations! Your business is verified and active on the RoadMate network.',
-      badgeColor: '#F0FDF4', // light green
-      textColor: '#16A34A', // dark green
-      borderColor: '#DCFCE7',
+      badgeColor: '#F0FDF4',
+      textColor: '#16A34A',
+      borderColor: '#DCFCE7'
     };
   }
 
@@ -15,9 +24,9 @@ export const getVerificationStatusDetails = (status) => {
     return {
       label: 'Rejected',
       description: 'Your verification failed due to discrepancy in uploaded documents. Please review and re-upload.',
-      badgeColor: '#FEF2F2', // light red
-      textColor: '#DC2626', // dark red
-      borderColor: '#FEE2E2',
+      badgeColor: '#FEF2F2',
+      textColor: '#DC2626',
+      borderColor: '#FEE2E2'
     };
   }
 
@@ -27,16 +36,15 @@ export const getVerificationStatusDetails = (status) => {
       description: 'One or more of your legal business certificates have expired. Please re-upload updated licenses.',
       badgeColor: '#FEF2F2',
       textColor: '#DC2626',
-      borderColor: '#FEE2E2',
+      borderColor: '#FEE2E2'
     };
   }
 
-  // Default: Pending Verification
   return {
     label: 'Pending Verification',
     description: 'Your application is under review. This process usually takes 24-48 business hours.',
-    badgeColor: '#FFF7ED', // light orange
-    textColor: '#D97706', // dark orange
-    borderColor: '#FFEDD5',
+    badgeColor: '#FFF7ED',
+    textColor: '#D97706',
+    borderColor: '#FFEDD5'
   };
 };

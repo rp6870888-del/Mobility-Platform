@@ -21,8 +21,7 @@
     "react-native-screens": "~3.22.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.20.0",
-    "typescript": "^5.9.3"
+    "@babel/core": "^7.20.0"
   },
   "private": true
 }

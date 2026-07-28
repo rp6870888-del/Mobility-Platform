@@ -33,25 +33,33 @@ const writeDb = (data) => {
 
 // Fallback Mock Service Providers mapping standard listing details
 const mockProviders = [
-  { id: 'g1', name: 'Speed Auto Garage', category: 'Garage', rating: 4.8, reviews: 312, distance: 0.8, address: 'Near Civil Hospital, Jalgaon', open: true, hours: '9 AM – 8 PM', phone: '+91 98765 43210', verified: true, price: 199, duration: '30 mins', services: [
-    { name: 'Engine Overhaul', price: 8500 },
-    { name: 'Brake Service', price: 499 },
-    { name: 'AC Repair & Refill', price: 1200 },
-    { name: 'Wheel Alignment', price: 350 },
-    { name: 'Oil Change', price: 1599 }
-  ]},
-  { id: 'w1', name: 'Crystal Car Wash', category: 'Car Wash', rating: 4.7, reviews: 245, distance: 1.2, address: 'MG Road, Jalgaon', open: true, hours: '7 AM – 9 PM', phone: '+91 98765 44210', verified: true, price: 299, duration: '20 mins', services: [
-    { name: 'Exterior Foam Wash', price: 299 },
-    { name: 'Interior Deep Cleaning', price: 999 }
-  ]},
-  { id: 't1', name: 'Rescue Towing 24x7', category: 'Towing', rating: 4.9, reviews: 189, distance: 1.0, address: 'Mumbai Highway, Jalgaon', open: true, hours: '24 Hours', phone: '+91 98765 55210', verified: true, price: 999, duration: '15 mins', services: [
-    { name: 'Flatbed Towing', price: 1999 },
-    { name: 'Hydraulic Underlift Towing', price: 999 }
-  ]},
-  { id: 'p1', name: 'Jalgaon PUC Center', category: 'PUC Center', rating: 4.6, reviews: 312, distance: 2.1, address: 'NH-6, Toll Plaza, Jalgaon', open: true, hours: '9 AM – 7 PM', phone: '+91 98765 66210', verified: true, price: 99, duration: '10 mins', services: [
-    { name: 'Petrol / CNG Emission Test', price: 99 },
-    { name: 'Diesel PUC Testing', price: 120 }
-  ]}
+  {
+    id: 'g1', name: 'Speed Auto Garage', category: 'Garage', rating: 4.8, reviews: 312, distance: 0.8, address: 'Near Civil Hospital, Jalgaon', open: true, hours: '9 AM – 8 PM', phone: '+91 98765 43210', verified: true, price: 199, duration: '30 mins', services: [
+      { name: 'Engine Overhaul', price: 8500 },
+      { name: 'Brake Service', price: 499 },
+      { name: 'AC Repair & Refill', price: 1200 },
+      { name: 'Wheel Alignment', price: 350 },
+      { name: 'Oil Change', price: 1599 }
+    ]
+  },
+  {
+    id: 'w1', name: 'Crystal Car Wash', category: 'Car Wash', rating: 4.7, reviews: 245, distance: 1.2, address: 'MG Road, Jalgaon', open: true, hours: '7 AM – 9 PM', phone: '+91 98765 44210', verified: true, price: 299, duration: '20 mins', services: [
+      { name: 'Exterior Foam Wash', price: 299 },
+      { name: 'Interior Deep Cleaning', price: 999 }
+    ]
+  },
+  {
+    id: 't1', name: 'Rescue Towing 24x7', category: 'Towing', rating: 4.9, reviews: 189, distance: 1.0, address: 'Mumbai Highway, Jalgaon', open: true, hours: '24 Hours', phone: '+91 98765 55210', verified: true, price: 999, duration: '15 mins', services: [
+      { name: 'Flatbed Towing', price: 1999 },
+      { name: 'Hydraulic Underlift Towing', price: 999 }
+    ]
+  },
+  {
+    id: 'p1', name: 'Jalgaon PUC Center', category: 'PUC Center', rating: 4.6, reviews: 312, distance: 2.1, address: 'NH-6, Toll Plaza, Jalgaon', open: true, hours: '9 AM – 7 PM', phone: '+91 98765 66210', verified: true, price: 99, duration: '10 mins', services: [
+      { name: 'Petrol / CNG Emission Test', price: 99 },
+      { name: 'Diesel PUC Testing', price: 120 }
+    ]
+  }
 ];
 
 // ── GET CATEGORIES LIST ──
@@ -63,7 +71,7 @@ router.get('/categories', async (req, res, next) => {
     } catch (e) {
       // Offline
     }
-    
+
     if (categories.length === 0) {
       categories = [
         { id: 'c1', name: 'Garage', description: 'Repairs & general maintenance' },
@@ -118,7 +126,7 @@ router.get('/providers', async (req, res, next) => {
     // Merge active synced listings from JSON DB
     const db = readDb();
     const synced = Object.values(db.syncedListings || {});
-    
+
     // Convert synced listings array to provider layout format
     const dynamicProviders = synced.map((list) => {
       if (!list || list.length === 0) return null;
@@ -174,14 +182,14 @@ router.get('/', (req, res) => {
 router.post('/', (req, res) => {
   const service = req.body;
   const db = readDb();
-  
+
   const idx = db.services.findIndex((s) => s.id === service.id);
   if (idx > -1) {
     db.services[idx] = service;
   } else {
     db.services.push(service);
   }
-  
+
   writeDb(db);
   res.json(new ApiResponse(200, service, 'Service saved'));
 });
@@ -198,10 +206,10 @@ router.delete('/:id', (req, res) => {
 router.post('/sync-list', (req, res) => {
   const { vendorId, services } = req.body;
   const db = readDb();
-  
+
   if (!db.syncedListings) db.syncedListings = {};
   db.syncedListings[vendorId] = services;
-  
+
   writeDb(db);
   res.json(new ApiResponse(200, services, 'Listings synchronized'));
 });
@@ -216,7 +224,7 @@ router.post('/bookings', (req, res) => {
   const booking = req.body;
   const db = readDb();
   if (!db.bookings) db.bookings = [];
-  
+
   const idx = db.bookings.findIndex((b) => b.id === booking.id);
   if (idx > -1) db.bookings[idx] = booking;
   else db.bookings.unshift(booking);
@@ -429,18 +437,30 @@ router.post('/subscription/upgrade', (req, res) => {
 router.post('/sync-all', (req, res) => {
   const payload = req.body;
   const db = readDb();
-  db.vendorFullSync = {
-    ...db.vendorFullSync,
+  
+  if (!db.vendorFullSyncs) {
+    db.vendorFullSyncs = {};
+  }
+  
+  const vId = payload.vendorId || 'vendor-1';
+  db.vendorFullSyncs[vId] = {
+    ...(db.vendorFullSyncs[vId] || {}),
     ...payload,
     lastSyncedAt: new Date().toISOString(),
   };
+  
+  // Maintain backward compatibility for single-vendor query fallback
+  db.vendorFullSync = db.vendorFullSyncs[vId];
+  
   writeDb(db);
-  res.json(new ApiResponse(200, db.vendorFullSync, 'Full vendor state synchronized to backend'));
+  res.json(new ApiResponse(200, db.vendorFullSyncs[vId], 'Full vendor state synchronized to backend'));
 });
 
 router.get('/vendor-full-profile', (req, res) => {
   const db = readDb();
-  res.json(new ApiResponse(200, db.vendorFullSync || {}, 'Vendor full profile fetched'));
+  const vendorId = req.query.vendorId || (db.vendorFullSync ? db.vendorFullSync.vendorId : 'vendor-1');
+  const profile = db.vendorFullSyncs && db.vendorFullSyncs[vendorId] ? db.vendorFullSyncs[vendorId] : (db.vendorFullSync || {});
+  res.json(new ApiResponse(200, profile, 'Vendor full profile fetched'));
 });
 
 module.exports = router;
