@@ -15,7 +15,7 @@ const { width } = Dimensions.get('window');
 // Mapped local assets
 const serviceImages = {
   car_wash: require('../../assets/services_images/car_wash.jpg'),
-  denting: require('../../assets/services_images/denting&painting.jpg'),
+  denting: require('../../assets/services_images/denting_painting.jpg'),
   garage: require('../../assets/services_images/garage.jpg'),
   puc: require('../../assets/services_images/puc center.jpg'),
   service: require('../../assets/services_images/service center.jpg'),
@@ -305,6 +305,9 @@ const styles = StyleSheet.create({
   tipCardImg: {
     width: '100%',
     height: 160,
+    objectFit: 'cover',
+    objectPosition: 'center top',
+    transform: [{ scale: 1.32 }],
   },
   tipCardBadgeRow: {
     position: 'absolute',

@@ -712,6 +712,9 @@ const styles = StyleSheet.create({
   docCardIcon: {
     width: '100%',
     height: '100%',
+    objectFit: 'cover',
+    objectPosition: 'center top',
+    transform: [{ scale: 1.32 }],
   },
   docCardDetails: {
     marginBottom: 12,

@@ -274,10 +274,6 @@ export default function ProviderDetailsScreen({ provider, category, vehicles, on
 
       {/* ── Fixed Footer Booking Button ── */}
       <View style={styles.bookingFooter}>
-        <View style={styles.pricingSummaryCol}>
-          <Text style={styles.estLabel}>ESTIMATED STARTING</Text>
-          <Text style={styles.estValue}>₹{provider.price}</Text>
-        </View>
         {provider.category === 'Garage' && localAvailability === 'Unavailable' ? (
           <TouchableOpacity
             onPress={() => setEnquiryModalOpen(true)}
@@ -566,12 +562,15 @@ const styles = StyleSheet.create({
   heroSection: {
     height: 220,
     position: 'relative',
+    overflow: 'hidden',
     backgroundColor: '#0F172A',
   },
   heroImage: {
     width: '100%',
     height: '100%',
-    resizeMode: 'cover',
+    objectFit: 'cover',
+    objectPosition: 'center top',
+    transform: [{ scale: 1.32 }],
   },
   heroGradient: {
     ...StyleSheet.absoluteFillObject,
@@ -958,6 +957,7 @@ const styles = StyleSheet.create({
     color: '#1E293B',
   },
   bookBtn: {
+    flex: 1,
     borderRadius: 16,
     paddingVertical: 14,
     paddingHorizontal: 24,

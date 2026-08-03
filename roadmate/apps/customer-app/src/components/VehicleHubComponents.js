@@ -31,7 +31,7 @@ export function VehicleHubHeader({ title = 'Vehicle Hub', selectedFilter, onSele
         <VehicleFilterDropdown 
           selectedOption={selectedFilter} 
           onSelectOption={onSelectFilter} 
-          darkTheme={false} 
+          darkTheme={true} 
         />
       ) : null}
     </View>
@@ -55,6 +55,9 @@ const headerStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     flex: 1,
+  },
+  filterContainer: {
+    marginTop: 2,
   },
   backBtn: {
     width: 36,

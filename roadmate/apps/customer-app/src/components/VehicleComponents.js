@@ -925,15 +925,15 @@ export function VehicleAlertBadge({ docName, expiryDateStr, onPress }) {
 
 const badgeStyles = StyleSheet.create({
   badge: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
     alignSelf: 'flex-start',
     marginBottom: 6,
   },
   text: {
-    fontSize: 11,
+    fontSize: 9.5,
     fontWeight: '700',
   },
 });
@@ -1059,8 +1059,8 @@ const cardStyles = StyleSheet.create({
     borderRadius: 8,
   },
   statusTagText: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 9.5,
+    fontWeight: '700',
     color: '#10B981',
   },
   infoBlock: {
@@ -1072,8 +1072,8 @@ const cardStyles = StyleSheet.create({
     alignItems: 'center',
   },
   name: {
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#0F172A',
   },
   year: {
@@ -1082,7 +1082,7 @@ const cardStyles = StyleSheet.create({
     fontWeight: '600',
   },
   number: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#64748B',
     marginTop: 2,
     fontWeight: '500',
@@ -1101,7 +1101,7 @@ const cardStyles = StyleSheet.create({
     borderColor: '#EFF2F5',
   },
   specLabel: {
-    fontSize: 9,
+    fontSize: 9.5,
     color: '#94A3B8',
     textTransform: 'uppercase',
     fontWeight: '700',
@@ -1693,49 +1693,47 @@ const reviewStyles = StyleSheet.create({
   },
 });
 
-// ── 18. VEHICLE FILTER DROPDOWN ──
-export function VehicleFilterDropdown({ selectedOption, onSelectOption, vehicles = [], darkTheme = false }) {
+// ── 18. VEHICLE FILTER DROPDOWN (COMPACT DROPDOWN SELECTOR) ──
+export function VehicleFilterDropdown({ selectedOption, onSelectOption, vehicles = [], darkTheme = false, style }) {
   const [open, setOpen] = useState(false);
-  const [expandedCat, setExpandedCat] = useState(null); // null | '2w' | '4w'
 
-  const twoWheelers = (vehicles || []).filter(v => getVehicleCategory(v.type) === '2 Wheeler');
-  const fourWheelers = (vehicles || []).filter(v => getVehicleCategory(v.type) === '4 Wheeler');
+  const getActiveId = (val) => {
+    if (!val || val === 'All Vehicles' || val === 'all') return 'All Vehicles';
+    if (val === '2 Wheelers' || val === '2 Wheeler' || val === 'twoWheeler' || val === '2w') return '2 Wheelers';
+    if (val === '4 Wheelers' || val === '4 Wheeler' || val === 'fourWheeler' || val === '4w') return '4 Wheelers';
+    return 'All Vehicles';
+  };
 
-  useEffect(() => {
-    if (selectedOption === '2 Wheelers' || selectedOption === 'All 2 Wheelers' || twoWheelers.some(v => v.id === selectedOption || v.number === selectedOption)) {
-      setExpandedCat('2w');
-    } else if (selectedOption === '4 Wheelers' || selectedOption === 'All 4 Wheelers' || fourWheelers.some(v => v.id === selectedOption || v.number === selectedOption)) {
-      setExpandedCat('4w');
+  const activeId = getActiveId(selectedOption);
+
+  const options = [
+    { id: 'All Vehicles', label: 'All Vehicles' },
+    { id: '2 Wheelers', label: '2 Wheelers' },
+    { id: '4 Wheelers', label: '4 Wheelers' },
+  ];
+
+  const handleSelect = (id) => {
+    if (onSelectOption) {
+      onSelectOption(id);
     }
-  }, [selectedOption, vehicles]);
-
-  let labelText = 'Filter';
-  if (!selectedOption || selectedOption === 'All Vehicles') {
-    labelText = 'All Vehicles';
-  } else if (selectedOption === '2 Wheelers' || selectedOption === '2 Wheeler' || selectedOption === 'All 2 Wheelers') {
-    labelText = '2 Wheelers';
-  } else if (selectedOption === '4 Wheelers' || selectedOption === '4 Wheeler' || selectedOption === 'All 4 Wheelers') {
-    labelText = '4 Wheelers';
-  } else {
-    const matchedV = (vehicles || []).find(v => v.id === selectedOption || v.number === selectedOption);
-    labelText = matchedV ? (matchedV.number || matchedV.name) : selectedOption;
-  }
+    setOpen(false);
+  };
 
   return (
-    <View style={filterDropdownStyles.wrapper}>
-      <TouchableOpacity
+    <View style={[filterDropdownStyles.wrapper, style]}>
+      <TouchableOpacity 
         style={[
           filterDropdownStyles.trigger,
           darkTheme ? filterDropdownStyles.triggerDark : filterDropdownStyles.triggerLight
-        ]}
-        onPress={() => setOpen(true)}
+        ]} 
+        onPress={() => setOpen(prev => !prev)}
         activeOpacity={0.75}
       >
         <Text style={[
           filterDropdownStyles.triggerText,
           darkTheme ? filterDropdownStyles.triggerTextDark : filterDropdownStyles.triggerTextLight
         ]}>
-          {labelText} ▼
+          {activeId} ▼
         </Text>
       </TouchableOpacity>
 
@@ -1751,130 +1749,28 @@ export function VehicleFilterDropdown({ selectedOption, onSelectOption, vehicles
           onPress={() => setOpen(false)}
         >
           <View style={filterDropdownStyles.menu} onStartShouldSetResponder={() => true}>
-            <Text style={filterDropdownStyles.titleHeader}>Select Vehicle Filter</Text>
-
-            {/* 1. ALL VEHICLES OPTION */}
-            <TouchableOpacity
-              style={[filterDropdownStyles.item, (!selectedOption || selectedOption === 'All Vehicles') && filterDropdownStyles.itemSelected]}
-              onPress={() => {
-                onSelectOption('All Vehicles');
-                setOpen(false);
-              }}
-              activeOpacity={0.7}
-            >
-              <Text style={[filterDropdownStyles.itemText, (!selectedOption || selectedOption === 'All Vehicles') && filterDropdownStyles.itemTextSelected]}>
-                🚗 All Vehicles
-              </Text>
-              {(!selectedOption || selectedOption === 'All Vehicles') && <Text style={filterDropdownStyles.checkIcon}>✓</Text>}
-            </TouchableOpacity>
-
-            {/* 2. 2 WHEELERS EXPANDABLE CATEGORY */}
-            <TouchableOpacity
-              style={[
-                filterDropdownStyles.groupHeaderClickable,
-                (selectedOption === '2 Wheelers' || selectedOption === 'All 2 Wheelers' || twoWheelers.some(v => v.id === selectedOption)) && filterDropdownStyles.itemSelected
-              ]}
-              onPress={() => setExpandedCat(prev => (prev === '2w' ? null : '2w'))}
-              activeOpacity={0.75}
-            >
-              <Text style={filterDropdownStyles.groupTitle}>🛵 2 WHEELERS</Text>
-              <Text style={filterDropdownStyles.chevronIcon}>{expandedCat === '2w' ? '▲' : '▼'}</Text>
-            </TouchableOpacity>
-
-            {expandedCat === '2w' && (
-              <View style={filterDropdownStyles.subDropdownContainer}>
+            {options.map((opt) => {
+              const isSelected = activeId === opt.id;
+              return (
                 <TouchableOpacity
-                  style={[filterDropdownStyles.item, filterDropdownStyles.subItem, (selectedOption === '2 Wheelers' || selectedOption === 'All 2 Wheelers') && filterDropdownStyles.itemSelected]}
-                  onPress={() => {
-                    onSelectOption('2 Wheelers');
-                    setOpen(false);
-                  }}
+                  key={opt.id}
+                  style={[
+                    filterDropdownStyles.item,
+                    isSelected && filterDropdownStyles.itemSelected
+                  ]}
+                  onPress={() => handleSelect(opt.id)}
                   activeOpacity={0.7}
                 >
-                  <Text style={[filterDropdownStyles.itemText, (selectedOption === '2 Wheelers' || selectedOption === 'All 2 Wheelers') && filterDropdownStyles.itemTextSelected]}>
-                    • All 2 Wheelers
+                  <Text style={[
+                    filterDropdownStyles.itemText,
+                    isSelected && filterDropdownStyles.itemTextSelected
+                  ]}>
+                    {opt.label}
                   </Text>
-                  {(selectedOption === '2 Wheelers' || selectedOption === 'All 2 Wheelers') && <Text style={filterDropdownStyles.checkIcon}>✓</Text>}
+                  {isSelected && <Text style={filterDropdownStyles.checkIcon}>✓</Text>}
                 </TouchableOpacity>
-
-                {twoWheelers.map((v) => {
-                  const isSelected = selectedOption === v.id || selectedOption === v.number;
-                  return (
-                    <TouchableOpacity
-                      key={`2w-${v.id}`}
-                      style={[filterDropdownStyles.item, filterDropdownStyles.indivItem, isSelected && filterDropdownStyles.itemSelected]}
-                      onPress={() => {
-                        onSelectOption(v.id);
-                        setOpen(false);
-                      }}
-                      activeOpacity={0.7}
-                    >
-                      <View style={{ flex: 1 }}>
-                        <Text style={[filterDropdownStyles.indivNumber, isSelected && filterDropdownStyles.itemTextSelected]}>
-                          {v.number || v.name}
-                        </Text>
-                        <Text style={filterDropdownStyles.indivName}>{v.name}</Text>
-                      </View>
-                      {isSelected && <Text style={filterDropdownStyles.checkIcon}>✓</Text>}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
-
-            {/* 3. 4 WHEELERS EXPANDABLE CATEGORY */}
-            <TouchableOpacity
-              style={[
-                filterDropdownStyles.groupHeaderClickable,
-                (selectedOption === '4 Wheelers' || selectedOption === 'All 4 Wheelers' || fourWheelers.some(v => v.id === selectedOption)) && filterDropdownStyles.itemSelected
-              ]}
-              onPress={() => setExpandedCat(prev => (prev === '4w' ? null : '4w'))}
-              activeOpacity={0.75}
-            >
-              <Text style={filterDropdownStyles.groupTitle}>🚙 4 WHEELERS</Text>
-              <Text style={filterDropdownStyles.chevronIcon}>{expandedCat === '4w' ? '▲' : '▼'}</Text>
-            </TouchableOpacity>
-
-            {expandedCat === '4w' && (
-              <View style={filterDropdownStyles.subDropdownContainer}>
-                <TouchableOpacity
-                  style={[filterDropdownStyles.item, filterDropdownStyles.subItem, (selectedOption === '4 Wheelers' || selectedOption === 'All 4 Wheelers') && filterDropdownStyles.itemSelected]}
-                  onPress={() => {
-                    onSelectOption('4 Wheelers');
-                    setOpen(false);
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[filterDropdownStyles.itemText, (selectedOption === '4 Wheelers' || selectedOption === 'All 4 Wheelers') && filterDropdownStyles.itemTextSelected]}>
-                    • All 4 Wheelers
-                  </Text>
-                  {(selectedOption === '4 Wheelers' || selectedOption === 'All 4 Wheelers') && <Text style={filterDropdownStyles.checkIcon}>✓</Text>}
-                </TouchableOpacity>
-
-                {fourWheelers.map((v) => {
-                  const isSelected = selectedOption === v.id || selectedOption === v.number;
-                  return (
-                    <TouchableOpacity
-                      key={`4w-${v.id}`}
-                      style={[filterDropdownStyles.item, filterDropdownStyles.indivItem, isSelected && filterDropdownStyles.itemSelected]}
-                      onPress={() => {
-                        onSelectOption(v.id);
-                        setOpen(false);
-                      }}
-                      activeOpacity={0.7}
-                    >
-                      <View style={{ flex: 1 }}>
-                        <Text style={[filterDropdownStyles.indivNumber, isSelected && filterDropdownStyles.itemTextSelected]}>
-                          {v.number || v.name}
-                        </Text>
-                        <Text style={filterDropdownStyles.indivName}>{v.name}</Text>
-                      </View>
-                      {isSelected && <Text style={filterDropdownStyles.checkIcon}>✓</Text>}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
+              );
+            })}
           </View>
         </TouchableOpacity>
       </Modal>
@@ -1885,6 +1781,7 @@ export function VehicleFilterDropdown({ selectedOption, onSelectOption, vehicles
 const filterDropdownStyles = StyleSheet.create({
   wrapper: {
     position: 'relative',
+    zIndex: 100,
   },
   trigger: {
     paddingVertical: 6,
@@ -1893,134 +1790,71 @@ const filterDropdownStyles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 85,
+    minWidth: 110,
   },
   triggerLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E2E8F0',
+  },
+  triggerDark: {
     backgroundColor: 'rgba(255, 255, 255, 0.16)',
     borderColor: 'rgba(255, 255, 255, 0.25)',
   },
-  triggerDark: {
-    backgroundColor: '#F1F5F9',
-    borderColor: '#E2E8F0',
-  },
   triggerText: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '700',
   },
   triggerTextLight: {
-    color: 'white',
+    color: '#1E293B',
   },
   triggerTextDark: {
-    color: '#475569',
+    color: '#FFFFFF',
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.4)',
+    backgroundColor: 'rgba(15, 23, 42, 0.35)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
   menu: {
-    width: 260,
-    maxHeight: 480,
-    backgroundColor: 'white',
-    borderRadius: 20,
-    padding: 10,
+    width: 200,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 6,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  titleHeader: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#94A3B8',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    marginBottom: 4,
-  },
-  groupHeader: {
-    marginTop: 8,
-    marginBottom: 4,
-    paddingHorizontal: 10,
-  },
-  groupHeaderClickable: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    marginTop: 6,
-    marginBottom: 2,
-    backgroundColor: '#F8FAFC',
-  },
-  subDropdownContainer: {
-    paddingLeft: 6,
-    borderLeftWidth: 2,
-    borderLeftColor: '#E2E8F0',
-    marginLeft: 10,
-    marginBottom: 6,
-    marginTop: 2,
-  },
-  chevronIcon: {
-    fontSize: 10,
-    color: '#64748B',
-    fontWeight: '800',
-  },
-  groupTitle: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#64748B',
-    letterSpacing: 0.6,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 6,
   },
   item: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 9,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    marginBottom: 2,
-  },
-  subItem: {
-    paddingLeft: 16,
-  },
-  indivItem: {
-    paddingLeft: 22,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    marginVertical: 1,
   },
   itemSelected: {
     backgroundColor: '#EFF6FF',
   },
   itemText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#334155',
-  },
-  indivNumber: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#1E293B',
-  },
-  indivName: {
-    fontSize: 10,
     fontWeight: '600',
-    color: '#64748B',
-    marginTop: 1,
+    color: '#334155',
   },
   itemTextSelected: {
     color: '#2563EB',
-    fontWeight: '800',
+    fontWeight: '700',
   },
   checkIcon: {
     color: '#2563EB',
     fontWeight: 'bold',
-    fontSize: 13,
+    fontSize: 14,
   },
 });
 
@@ -2483,14 +2317,14 @@ export function PenaltyStatusChip({ status }) {
 
 const statusChipStyles = StyleSheet.create({
   chip: {
-    paddingVertical: 2,
-    paddingHorizontal: 8,
+    paddingVertical: 3.5,
+    paddingHorizontal: 8.5,
     borderRadius: 6,
     borderWidth: 1,
   },
   text: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 9.5,
+    fontWeight: '700',
     textTransform: 'uppercase',
   },
 });

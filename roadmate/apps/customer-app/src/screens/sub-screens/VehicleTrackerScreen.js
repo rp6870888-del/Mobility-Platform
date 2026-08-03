@@ -10,7 +10,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { getVehicleTrackerSummary } from '../../services/vehicleTrackerService';
-import { VehicleFilterDropdown, VehicleTrackerCard, VehicleTrackerGrid } from '../../components/VehicleComponents';
+import { VehicleFilterDropdown } from '../../components/VehicleComponents';
 import { filterVehicles } from '../../utils/vehicleUtils';
 
 const { width } = Dimensions.get('window');
@@ -206,44 +206,7 @@ export default function VehicleTrackerScreen({
                 ))}
               </View>
 
-              {/* ── TELEMETRY DETAIL CARDS ── */}
-              {summary && (
-                <>
-                  <Text style={[styles.sectionHeading, { marginTop: 8 }]}>🔬 Telemetry Summary</Text>
-                  <VehicleTrackerGrid>
-                    <VehicleTrackerCard
-                      title="Vehicle Value"
-                      subtitle="Estimated resell price"
-                      value={summary.valuation}
-                      icon="📈"
-                      color="#2563EB"
-                      bg="#EFF6FF"
-                      border="#BFDBFE"
-                      onPress={() => onOpenVehicleValuation && onOpenVehicleValuation(selectedVehicleId)}
-                    />
-                    <VehicleTrackerCard
-                      title="Expenses"
-                      subtitle="Total costs logged"
-                      value={summary.expensesTotal}
-                      icon="💰"
-                      color="#059669"
-                      bg="#ECFDF5"
-                      border="#A7F3D0"
-                      onPress={() => onOpenExpenseTracker && onOpenExpenseTracker(selectedVehicleId)}
-                    />
-                    <VehicleTrackerCard
-                      title="Fuel & Mileage"
-                      subtitle="Fuel efficiency"
-                      value={summary.fuelEfficiency}
-                      icon="⛽"
-                      color="#D97706"
-                      bg="#FFFBEB"
-                      border="#FDE68A"
-                      onPress={() => onOpenFuelTracker && onOpenFuelTracker(selectedVehicleId)}
-                    />
-                  </VehicleTrackerGrid>
-                </>
-              )}
+
             </View>
           )}
         </ScrollView>
@@ -287,7 +250,7 @@ const styles = StyleSheet.create({
 
   // Scroll
   scroll: { flex: 1 },
-  scrollPadding: { padding: 20, paddingBottom: 40 },
+  scrollPadding: { padding: 20, paddingBottom: 88 },
 
   // Overview card
   overviewCard: {
@@ -302,7 +265,7 @@ const styles = StyleSheet.create({
   overviewBadgeText: { fontSize: 26 },
 
   // Section heading
-  sectionHeading: { fontSize: 13, fontWeight: '800', color: '#475569', letterSpacing: 0.3, marginBottom: 14 },
+  sectionHeading: { fontSize: 16, fontWeight: '700', color: '#475569', letterSpacing: 0.3, marginBottom: 14 },
 
   // Hub grid
   hubGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 24 },

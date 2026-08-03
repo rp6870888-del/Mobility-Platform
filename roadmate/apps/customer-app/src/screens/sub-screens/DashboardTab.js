@@ -44,12 +44,13 @@ const docIcons = {
 };
 
 const serviceImages = {
-  'Car Wash': require('../../../assets/services_images/car_wash.jpg'),
-  'Garage': require('../../../assets/services_images/garage.jpg'),
-  'Denting': require('../../../assets/services_images/denting&painting.jpg'),
-  'Towing': require('../../../assets/services_images/towing.jpg'),
-  'PUC Center': require('../../../assets/services_images/puc center.jpg'),
-  'Service Center': require('../../../assets/services_images/service center.jpg'),
+  car_wash: require('../../../assets/services_images/car_wash.jpg'),
+  denting: require('../../../assets/services_images/denting_painting.jpg'),
+  garage: require('../../../assets/services_images/garage.jpg'),
+  puc: require('../../../assets/services_images/puc center.jpg'),
+  service: require('../../../assets/services_images/service center.jpg'),
+  towing: require('../../../assets/services_images/towing.jpg'),
+  placeholder: require('../../../assets/vehicle_placeholder.png'),
 };
 
 const serviceBadges = {
@@ -136,7 +137,7 @@ export default function DashboardTab({
   const tipImages = {
     garage: require('../../../assets/services_images/garage.jpg'),
     service: require('../../../assets/services_images/service center.jpg'),
-    denting: require('../../../assets/services_images/denting&painting.jpg'),
+    denting: require('../../../assets/services_images/denting_painting.jpg'),
   };
 
   const docCards = [
@@ -146,12 +147,48 @@ export default function DashboardTab({
   ];
 
   const services = [
-    { label: 'Car Wash', emoji: '🫧', count: 8, color: '#06B6D4', bg: '#ECFEFF' },
-    { label: 'Garage', emoji: '🔧', count: 24, color: '#2563EB', bg: '#EFF6FF' },
-    { label: 'Denting', emoji: '🎨', count: 6, color: '#EC4899', bg: '#FDF2F8' },
-    { label: 'Towing', emoji: '🛻', count: 5, color: '#F97316', bg: '#FFF7ED' },
-    { label: 'PUC Center', emoji: '💨', count: 12, color: '#22C55E', bg: '#F0FDF4' },
-    { label: 'Service Center', emoji: '🏬', count: 9, color: '#6366F1', bg: '#EEF2FF' },
+    {
+      label: 'Car Wash',
+      imageKey: 'car_wash',
+      emoji: '🧼',
+      count: 8,
+      color: '#06B6D4',
+    },
+    {
+      label: 'Garage',
+      imageKey: 'garage',
+      emoji: '🔧',
+      count: 24,
+      color: '#2563EB',
+    },
+    {
+      label: 'Denting',
+      imageKey: 'denting',
+      emoji: '🎨',
+      count: 6,
+      color: '#EC4899',
+    },
+    {
+      label: 'Towing',
+      imageKey: 'towing',
+      emoji: '🚗',
+      count: 5,
+      color: '#F97316',
+    },
+    {
+      label: 'PUC Center',
+      imageKey: 'puc',
+      emoji: '📋',
+      count: 12,
+      color: '#22C55E',
+    },
+    {
+      label: 'Service Center',
+      imageKey: 'service',
+      emoji: '🏢',
+      count: 9,
+      color: '#6366F1',
+    },
   ];
 
   return (
@@ -173,7 +210,11 @@ export default function DashboardTab({
           <View style={styles.headerRightActions}>
             {/* Bell Notification */}
             <TouchableOpacity onPress={() => setNotifBoxOpen(true)} style={styles.iconButton} activeOpacity={0.7}>
-              <Text style={styles.iconEmoji}>🔔</Text>
+              <Image
+                source={require('../../../assets/notification_icon.png')}
+                style={styles.notifIconImage}
+                resizeMode="contain"
+              />
               {notifications.filter(n => n.status === 'Unread').length > 0 && (
                 <View style={styles.notifBadge}>
                   <Text style={styles.notifBadgeText}>
@@ -203,20 +244,16 @@ export default function DashboardTab({
         </View>
       </View>
 
-      <ScrollView
-        style={styles.scrollBody}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollPadding}
-      >
+      <View style={styles.dashboardContent}>
         <View style={styles.healthBanner}>
           <View style={[styles.healthDot, { backgroundColor: backendStatus === 'Connected' ? '#22C55E' : '#EF4444' }]} />
           <Text style={styles.healthText}>Backend: {backendStatus}</Text>
         </View>
 
         {/* ── 1. MY VEHICLES SECTION ── */}
-        <View style={[styles.sectionHeader, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
+        <View style={[styles.sectionHeader, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }]}>
           <Text style={styles.sectionTitle}>My Vehicles</Text>
-          <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} vehicles={vehicles} darkTheme={true} />
+          <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} vehicles={vehicles} darkTheme={false} />
         </View>
 
         <ScrollView
@@ -226,7 +263,13 @@ export default function DashboardTab({
         >
           {filteredVehicles.length === 0 ? (
             <View style={styles.emptyVehiclesBox}>
-              <Text style={styles.emptyVehiclesText}>No vehicles found in this category.</Text>
+              <Text style={styles.emptyVehiclesText}>
+                {selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler'
+                  ? 'No two-wheelers added yet.'
+                  : selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler'
+                  ? 'No four-wheelers added yet.'
+                  : 'No vehicles added yet.'}
+              </Text>
             </View>
           ) : (
             filteredVehicles.map((v) => {
@@ -331,7 +374,7 @@ export default function DashboardTab({
             >
               <View style={styles.serviceImageContainer}>
                 <Image
-                  source={serviceImages[s.label]}
+                  source={serviceImages[s.imageKey] || serviceImages.placeholder}
                   style={styles.serviceImage}
                   resizeMode="cover"
                 />
@@ -536,7 +579,7 @@ export default function DashboardTab({
             </TouchableOpacity>
           ))}
         </ScrollView>
-      </ScrollView>
+      </View>
 
       {/* ── WEEKLY NOTIFICATIONS MODAL ── */}
       <Modal visible={notifBoxOpen} transparent animationType="fade">
@@ -713,6 +756,30 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: 'white',
   },
+  notifIconImage: {
+    width: '78%',
+    height: '78%',
+    alignSelf: 'center',
+  },
+  notifBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    backgroundColor: '#EF4444',
+    borderRadius: 9,
+    minWidth: 16,
+    height: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 1.5,
+    borderColor: '#2563EB',
+  },
+  notifBadgeText: {
+    color: 'white',
+    fontSize: 9,
+    fontWeight: '900',
+  },
   notificationDot: {
     position: 'absolute',
     width: 8,
@@ -723,6 +790,12 @@ const styles = StyleSheet.create({
     right: 8,
     borderWidth: 1.5,
     borderColor: '#2563EB',
+  },
+  dashboardContent: {
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 32,
   },
   scrollBody: {
     flex: 1,
@@ -763,8 +836,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 17,
+    fontWeight: '700',
     color: '#111827',
   },
   viewAllLink: {
@@ -808,23 +881,23 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    fontSize: 9,
-    fontWeight: '800',
+    fontSize: 9.5,
+    fontWeight: '700',
     color: '#2563EB',
     backgroundColor: 'white',
-    paddingVertical: 2,
-    paddingHorizontal: 6,
+    paddingVertical: 2.5,
+    paddingHorizontal: 6.5,
     borderRadius: 6,
     overflow: 'hidden',
     zIndex: 10,
   },
   vehicleName: {
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#111827',
   },
   vehicleNumber: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#6B7280',
     marginTop: 2,
     marginBottom: 8,
@@ -835,27 +908,27 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   tag: {
-    paddingVertical: 3,
-    paddingHorizontal: 7,
+    paddingVertical: 3.5,
+    paddingHorizontal: 7.5,
     borderRadius: 6,
   },
   tagText: {
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: '700',
   },
   vehicleAlertBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    paddingVertical: 4.5,
+    paddingHorizontal: 8.5,
     borderRadius: 8,
     borderWidth: 1,
     marginTop: 8,
     alignSelf: 'flex-start',
   },
   vehicleAlertBadgeText: {
-    fontSize: 9,
-    fontWeight: '800',
+    fontSize: 9.5,
+    fontWeight: '700',
   },
   addVehicleCard: {
     width: 140,
@@ -927,20 +1000,20 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   docLabel: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '700',
     textAlign: 'center',
   },
   docStatusBadge: {
-    paddingVertical: 2,
-    paddingHorizontal: 6,
+    paddingVertical: 2.5,
+    paddingHorizontal: 6.5,
     borderRadius: 6,
     marginTop: 6,
     alignSelf: 'center',
   },
   docStatusBadgeText: {
-    fontSize: 8,
-    fontWeight: '800',
+    fontSize: 8.5,
+    fontWeight: '700',
     textTransform: 'uppercase',
   },
   servicesGrid: {
@@ -963,15 +1036,19 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   serviceImageContainer: {
-    height: 84,
     width: '100%',
-    position: 'relative',
+    aspectRatio: 16 / 8.5,
     overflow: 'hidden',
-    backgroundColor: '#F1F5F9',
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    backgroundColor: '#F3F4F6',
   },
   serviceImage: {
     width: '100%',
     height: '100%',
+    objectFit: 'cover',
+    objectPosition: 'center top',
+    transform: [{ scale: 1.32 }],
   },
   serviceBadge: {
     position: 'absolute',
@@ -982,20 +1059,20 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   serviceBadgeText: {
-    fontSize: 8,
-    fontWeight: '800',
+    fontSize: 8.5,
+    fontWeight: '700',
     textTransform: 'uppercase',
   },
   serviceInfo: {
     padding: 10,
   },
   serviceLabel: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 13.5,
+    fontWeight: '700',
     color: '#111827',
   },
   serviceCount: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '600',
     marginTop: 2,
   },

@@ -1,4 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { 
+  View, 
+  Text, 
+  StyleSheet, 
+  TouchableOpacity, 
+  ScrollView, 
+  Modal, 
+  TextInput, 
+  Alert, 
+  Dimensions, 
+  Image,
+  Linking
 import {
   View,
   Text,
@@ -30,6 +42,7 @@ export default function PersonalizedScreen({
   onLogout,
   onOpenDoc,
   onOpenVehicle,
+  onNavigateHome,
   savedProviderIds = [],
   toggleSaveProvider,
   onSelectProvider,
@@ -97,6 +110,7 @@ export default function PersonalizedScreen({
   const [infoModal, setInfoModal] = useState(null); // null | 'privacy' | 'security' | 'terms' | 'policy'
 
   // ── SUPPORT MODALS STATE ──
+  const [contactModal, setContactModal] = useState(false);
   const [faqModal, setFaqModal] = useState(false);
   const [faqExpanded, setFaqExpanded] = useState({});
 
@@ -223,35 +237,29 @@ export default function PersonalizedScreen({
           </View>
 
           <View style={styles.statsRow}>
-            <View style={styles.statBox}>
+            <TouchableOpacity 
+              style={styles.statBox}
+              onPress={() => onNavigateHome && onNavigateHome({ scrollToSection: 'myVehicles' })}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`View all ${vehicles.length} vehicles`}
+            >
               <Text style={styles.statNumber}>{vehicles.length}</Text>
               <Text style={styles.statLabel}>Total Vehicles</Text>
-            </View>
-            <View style={[styles.statBox, styles.borderLeft]}>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              style={[styles.statBox, styles.borderLeft]}
+              onPress={() => onNavigateHome && onNavigateHome({ scrollToSection: 'myVehicles' })}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`View all ${vehicles.filter(v => (v.status || '').toLowerCase() === 'active' || !v.status || v.status === 'Active').length} active vehicles`}
+            >
               <Text style={styles.statNumber}>
-                {vehicles.filter(v => v.status === 'Active' || !v.status).length}
+                {vehicles.filter(v => (v.status || '').toLowerCase() === 'active' || !v.status || v.status === 'Active').length}
               </Text>
               <Text style={styles.statLabel}>Active Vehicles</Text>
-            </View>
+            </TouchableOpacity>
           </View>
-
-          {/* Quick list of vehicles */}
-          {vehicles.length > 0 ? (
-            <View style={{ marginTop: 12 }}>
-              {vehicles.map((v) => (
-                <PremiumVehicleCard
-                  key={v.id}
-                  vehicle={v}
-                  onPress={() => onOpenVehicle && onOpenVehicle(v.id)}
-                  onOpenDoc={(docKey) => onOpenDoc && onOpenDoc(docKey, v.id)}
-                />
-              ))}
-            </View>
-          ) : (
-            <View style={styles.emptyVehiclesBox}>
-              <Text style={styles.emptyText}>No registered vehicles found.</Text>
-            </View>
-          )}
         </View>
 
         {/* ── DRIVING LICENSES SUMMARY (new multi-license module) ── */}
@@ -263,52 +271,7 @@ export default function PersonalizedScreen({
           />
         </View>
 
-        {/* ── SAVED SERVICES SECTION ── */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Saved Services</Text>
-          {savedVendors.length > 0 ? (
-            <View style={styles.savedServicesList}>
-              {savedVendors.map((vendor) => (
-                <View key={vendor.id} style={styles.savedServiceCard}>
-                  <View style={styles.savedServiceTop}>
-                    <View style={styles.savedServiceLeft}>
-                      <View style={styles.savedServiceImgFrame}>
-                        <Text style={styles.savedServiceEmoji}>
-                          {vendor.category === 'Car Wash' ? '🫧' : vendor.category === 'Towing' ? '🛻' : '🔧'}
-                        </Text>
-                      </View>
-                      <View style={styles.savedServiceTextGroup}>
-                        <Text style={styles.savedServiceName} numberOfLines={1}>{vendor.name}</Text>
-                        <Text style={styles.savedServiceSub}>{vendor.category} · {vendor.distance} km</Text>
-                        <Text style={styles.savedServiceRating}>⭐ {vendor.rating} ({vendor.reviews} reviews)</Text>
-                      </View>
-                    </View>
-                    <TouchableOpacity
-                      onPress={() => toggleSaveProvider(vendor.id)}
-                      style={styles.savedServiceRemoveBtn}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={styles.savedServiceRemoveText}>✕</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => onSelectProvider(vendor)}
-                    style={styles.savedServiceDetailBtn}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={styles.savedServiceDetailBtnText}>View Details</Text>
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </View>
-          ) : (
-            <View style={styles.emptySavedBox}>
-              <Text style={styles.emptySavedEmoji}>⭐</Text>
-              <Text style={styles.emptySavedText}>No saved services yet</Text>
-              <Text style={styles.emptySavedSub}>Your bookmarked providers will appear here for quick access.</Text>
-            </View>
-          )}
-        </View>
+
 
         {/* ── NOTIFICATION SETTINGS ── */}
         <View style={styles.sectionCard}>
@@ -437,12 +400,7 @@ export default function PersonalizedScreen({
             icon="📞"
             label="Contact Support"
             description="Speak directly to our support agents"
-            onPress={() => {
-              Alert.alert('Contact Support', 'Speak to our support team:\n\n📞 +1 (800) 123-4567\n✉️ support@roadmate.com', [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Call Now', onPress: () => Alert.alert('Dialing Support', 'Connecting call to customer care...') }
-              ]);
-            }}
+            onPress={() => setContactModal(true)}
           />
 
           <SettingItem
@@ -793,6 +751,122 @@ export default function PersonalizedScreen({
         </TouchableOpacity>
       </Modal>
 
+      {/* CONTACT SUPPORT MODAL */}
+      <Modal visible={contactModal} transparent animationType="fade">
+        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setContactModal(false)}>
+          <View style={[styles.modalCard, { width: '88%', maxWidth: 380 }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <Text style={styles.modalTitle}>Contact Support Desk</Text>
+              <TouchableOpacity onPress={() => setContactModal(false)} style={{ padding: 4 }}>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: '#64748B' }}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={{ fontSize: 12, color: '#64748B', marginBottom: 16, lineHeight: 18 }}>
+              Our customer care team is available 24/7. Tap any option below to connect with us.
+            </Text>
+
+            {/* Option 1: Phone */}
+            <TouchableOpacity
+              onPress={() => {
+                Linking.openURL('tel:+18001234567').catch(() => {
+                  Alert.alert('Contact Hotline', 'Dial: +1 (800) 123-4567');
+                });
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: '#EFF6FF',
+                borderWidth: 1,
+                borderColor: '#BFDBFE',
+                borderRadius: 14,
+                padding: 14,
+                marginBottom: 12,
+                gap: 12
+              }}
+              activeOpacity={0.75}
+            >
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#2563EB', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 18 }}>📞</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#1E293B' }}>Call Support Helpline</Text>
+                <Text style={{ fontSize: 12, color: '#2563EB', fontWeight: '700', marginTop: 2 }}>+1 (800) 123-4567</Text>
+              </View>
+              <Text style={{ fontSize: 13, color: '#2563EB', fontWeight: '800' }}>Call →</Text>
+            </TouchableOpacity>
+
+            {/* Option 2: Email */}
+            <TouchableOpacity
+              onPress={() => {
+                Linking.openURL('mailto:support@roadmate.com').catch(() => {
+                  Alert.alert('Email Support', 'Email: support@roadmate.com');
+                });
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: '#ECFDF5',
+                borderWidth: 1,
+                borderColor: '#A7F3D0',
+                borderRadius: 14,
+                padding: 14,
+                marginBottom: 12,
+                gap: 12
+              }}
+              activeOpacity={0.75}
+            >
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#059669', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 18 }}>✉️</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#1E293B' }}>Email Support Desk</Text>
+                <Text style={{ fontSize: 12, color: '#059669', fontWeight: '700', marginTop: 2 }}>support@roadmate.com</Text>
+              </View>
+              <Text style={{ fontSize: 13, color: '#059669', fontWeight: '800' }}>Mail →</Text>
+            </TouchableOpacity>
+
+            {/* Option 3: WhatsApp */}
+            <TouchableOpacity
+              onPress={() => {
+                Linking.openURL('https://wa.me/919876543210').catch(() => {
+                  Alert.alert('WhatsApp Support', 'WhatsApp: +91 98765 43210');
+                });
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: '#F0FDF4',
+                borderWidth: 1,
+                borderColor: '#BBF7D0',
+                borderRadius: 14,
+                padding: 14,
+                marginBottom: 16,
+                gap: 12
+              }}
+              activeOpacity={0.75}
+            >
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#16A34A', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 18 }}>💬</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#1E293B' }}>Chat on WhatsApp</Text>
+                <Text style={{ fontSize: 12, color: '#16A34A', fontWeight: '700', marginTop: 2 }}>Instant live messaging</Text>
+              </View>
+              <Text style={{ fontSize: 13, color: '#16A34A', fontWeight: '800' }}>Chat →</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              onPress={() => setContactModal(false)} 
+              style={styles.permissionsDoneBtn}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.permissionsDoneBtnText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
       {/* FAQ ACCORDION MODAL */}
       <Modal visible={faqModal} transparent animationType="slide">
         <View style={styles.modalOverlay}>
@@ -951,7 +1025,7 @@ const styles = StyleSheet.create({
   scrollPadding: {
     paddingHorizontal: 16,
     paddingTop: 16,
-    paddingBottom: 32,
+    paddingBottom: 88,
   },
   sectionCard: {
     backgroundColor: 'white',
@@ -973,8 +1047,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '700',
     color: '#0F172A',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -992,7 +1066,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#EFF2F5',
     paddingVertical: 12,
-    marginBottom: 12,
+    marginBottom: 0,
   },
   statBox: {
     flex: 1,

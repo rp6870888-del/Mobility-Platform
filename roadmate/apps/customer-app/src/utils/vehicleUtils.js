@@ -33,31 +33,50 @@ export const getFuelBadgeColor = (fuelType) => {
  */
 export const getVehicleCategory = (vehicleType) => {
   const t = (vehicleType || '').trim().toLowerCase();
-  if (t === 'bike' || t === 'scooty') {
+  if (
+    t === 'bike' || 
+    t === 'scooty' || 
+    t === 'scooter' || 
+    t === 'motorcycle' || 
+    t === '2 wheeler' || 
+    t === '2wheeler' || 
+    t === 'twowheeler' || 
+    t === 'two_wheeler'
+  ) {
     return '2 Wheeler';
   }
   return '4 Wheeler';
 };
 
 /**
- * Filters a vehicle list based on the global dropdown selection.
+ * Filters a vehicle list based on the global filter selection.
  * 
  * @param {Array} vehicles - List of vehicles
- * @param {string} filterOption - 'All Vehicles' | '2 Wheelers' | '4 Wheelers'
+ * @param {string} filterOption - 'All Vehicles' | '2 Wheelers' | '4 Wheelers' | 'all' | 'twoWheeler' | 'fourWheeler'
  * @returns {Array} Filtered list
- * 
- * Maps both '2 Wheeler'/'4 Wheeler' and '2 Wheelers'/'4 Wheelers' format safely.
  */
 export const filterVehicles = (vehicles, filterOption) => {
   if (!vehicles) return [];
   const cleanOption = (filterOption || '').trim();
-  if (!cleanOption || cleanOption === 'All Vehicles') return vehicles;
+  if (!cleanOption || cleanOption === 'All Vehicles' || cleanOption === 'all') return vehicles;
 
-  if (cleanOption === '2 Wheelers' || cleanOption === '2 Wheeler' || cleanOption === 'All 2 Wheelers') {
+  if (
+    cleanOption === '2 Wheelers' || 
+    cleanOption === '2 Wheeler' || 
+    cleanOption === 'All 2 Wheelers' || 
+    cleanOption === 'twoWheeler' || 
+    cleanOption === '2w'
+  ) {
     return vehicles.filter(v => getVehicleCategory(v.type) === '2 Wheeler');
   }
 
-  if (cleanOption === '4 Wheelers' || cleanOption === '4 Wheeler' || cleanOption === 'All 4 Wheelers') {
+  if (
+    cleanOption === '4 Wheelers' || 
+    cleanOption === '4 Wheeler' || 
+    cleanOption === 'All 4 Wheelers' || 
+    cleanOption === 'fourWheeler' || 
+    cleanOption === '4w'
+  ) {
     return vehicles.filter(v => getVehicleCategory(v.type) === '4 Wheeler');
   }
 

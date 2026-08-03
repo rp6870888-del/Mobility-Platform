@@ -1,5 +1,6 @@
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');
+const fs = require('fs');
 
 const projectRoot = __dirname;
 const workspaceRoot = path.resolve(projectRoot, '../..');
@@ -9,52 +10,44 @@ const config = getDefaultConfig(projectRoot);
 // Watch all files within the monorepo
 config.watchFolders = [workspaceRoot];
 
-// Resolve packages
+// Helper to resolve single instance of critical packages
+function resolvePackage(pkgName) {
+  const localPath = path.resolve(projectRoot, 'node_modules', pkgName);
+  if (fs.existsSync(localPath)) {
+    return localPath;
+  }
+  const rootPath = path.resolve(workspaceRoot, 'node_modules', pkgName);
+  if (fs.existsSync(rootPath)) {
+    return rootPath;
+  }
+  return localPath;
+}
+
+// 2. Let Metro know where to resolve packages and in what order
 config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, 'node_modules'),
   path.resolve(workspaceRoot, 'node_modules'),
 ];
 
-// Allow hierarchical lookup
-config.resolver.disableHierarchicalLookup = false;
-
-// Resolve node modules
+// 3. Force Metro to resolve react and react-dom to single instances
 config.resolver.extraNodeModules = new Proxy(
-  {},
+  {
+    react: resolvePackage('react'),
+    'react-dom': resolvePackage('react-dom'),
+    'react-native': resolvePackage('react-native'),
+    'react-native-web': resolvePackage('react-native-web'),
+    '@react-navigation/native': resolvePackage('@react-navigation/native'),
+    '@react-navigation/native-stack': resolvePackage('@react-navigation/native-stack'),
+  },
   {
     get: (target, name) => {
-      if (typeof name !== 'string') {
-        return undefined;
+      if (name in target) {
+        return target[name];
       }
-      try {
-        return path.resolve(projectRoot, 'node_modules', name);
-      } catch {
-        return path.resolve(workspaceRoot, 'node_modules', name);
-      }
+      return resolvePackage(name);
     },
   }
 );
-
-// Custom resolver to force react and react-dom to resolve to customer-app/node_modules
-config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (
-    moduleName === 'react' ||
-    moduleName.startsWith('react/') ||
-    moduleName === 'react-dom' ||
-    moduleName.startsWith('react-dom/')
-  ) {
-    try {
-      const resolvedPath = require.resolve(moduleName, { paths: [projectRoot] });
-      return {
-        filePath: resolvedPath,
-        type: 'sourceFile',
-      };
-    } catch (e) {
-      // Fallback
-    }
-  }
-  return context.resolveRequest(context, moduleName, platform);
-};
 
 // Web middleware fix
 config.server = {
@@ -72,4 +65,39 @@ config.server = {
   },
 };
 
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (moduleName === 'react') {
+    return {
+      filePath: path.resolve(projectRoot, 'node_modules', 'react', 'index.js'),
+      type: 'sourceFile',
+    };
+  }
+  if (moduleName === 'react/jsx-runtime') {
+    return {
+      filePath: path.resolve(projectRoot, 'node_modules', 'react', 'jsx-runtime.js'),
+      type: 'sourceFile',
+    };
+  }
+  if (moduleName === 'react/jsx-dev-runtime') {
+    return {
+      filePath: path.resolve(projectRoot, 'node_modules', 'react', 'jsx-dev-runtime.js'),
+      type: 'sourceFile',
+    };
+  }
+  if (moduleName === 'react-dom') {
+    return {
+      filePath: path.resolve(projectRoot, 'node_modules', 'react-dom', 'index.js'),
+      type: 'sourceFile',
+    };
+  }
+  if (moduleName === 'react-dom/client') {
+    return {
+      filePath: path.resolve(projectRoot, 'node_modules', 'react-dom', 'client.js'),
+      type: 'sourceFile',
+    };
+  }
+  return context.resolveRequest(context, moduleName, platform);
+};
+
 module.exports = config;
+
