@@ -217,4 +217,55 @@ router.get('/me', authenticate, async (req, res, next) => {
   }
 });
 
+// ── UPDATE ME PROFILE (ADMIN) ──
+router.put('/profile', authenticate, async (req, res, next) => {
+  try {
+    const { name, email, phone, password } = req.body;
+
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      include: { adminProfile: true }
+    });
+
+    if (!user) {
+      throw new ApiError(404, 'User not found');
+    }
+
+    const updateData = {};
+    if (email) {
+      const existing = await prisma.user.findFirst({
+        where: { email, NOT: { id: user.id } }
+      });
+      if (existing) throw new ApiError(400, 'Email address already registered by another account');
+      updateData.email = email;
+    }
+    if (phone !== undefined) {
+      updateData.phone = phone;
+    }
+    if (password) {
+      updateData.password = await bcrypt.hash(password, 10);
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        ...updateData,
+        adminProfile: user.adminProfile ? {
+          update: {
+            name: name || user.adminProfile.name
+          }
+        } : undefined
+      },
+      include: {
+        adminProfile: true
+      }
+    });
+
+    delete updatedUser.password;
+    res.status(200).json(new ApiResponse(200, updatedUser, 'Admin profile successfully updated'));
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;

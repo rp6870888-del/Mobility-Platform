@@ -1,0 +1,38 @@
+name: RoadMate Platform CI Build check
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js Env
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: roadmate/package-lock.json
+
+      - name: Install Root Dependencies
+        working-directory: roadmate
+        run: npm ci
+
+      - name: Compile Frontend Application
+        working-directory: roadmate/apps/admin-web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Verify Backend Integrity
+        working-directory: roadmate/server
+        run: |
+          npm ci
+          npx prisma generate

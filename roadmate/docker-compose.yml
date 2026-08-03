@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  roadmate-backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: roadmate-backend-prod
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: always
+
+  roadmate-frontend:
+    build:
+      context: ./apps/admin-web
+      dockerfile: Dockerfile
+    container_name: roadmate-frontend-prod
+    ports:
+      - "8083:80"
+    depends_on:
+      - roadmate-backend
+    restart: always

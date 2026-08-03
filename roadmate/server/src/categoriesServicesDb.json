@@ -1,0 +1,183 @@
+{
+  "categoriesMetadata": {
+    "c1": {
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=400",
+      "ordering": 1,
+      "parentCategoryId": null
+    },
+    "c2": {
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=400",
+      "ordering": 2,
+      "parentCategoryId": null
+    },
+    "c3": {
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400",
+      "ordering": 3,
+      "parentCategoryId": null
+    },
+    "c4": {
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1506015391300-4802dc74de2e?w=400",
+      "ordering": 4,
+      "parentCategoryId": null
+    },
+    "c5": {
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?w=400",
+      "ordering": 5,
+      "parentCategoryId": null
+    },
+    "c6": {
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1507767439269-2c64f107e609?w=400",
+      "ordering": 6,
+      "parentCategoryId": null
+    },
+    "c7": {
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=400",
+      "ordering": 7,
+      "parentCategoryId": null
+    }
+  },
+  "masterServices": [
+    {
+      "id": "ms-1",
+      "name": "Engine Overhaul & Tuning",
+      "categoryId": "c1",
+      "description": "Complete engine diagnostics, checkup, and valve tuning.",
+      "status": "active",
+      "pricingType": "Range",
+      "estimatedDuration": "60 mins",
+      "supportedVehicles": [
+        "Hatchback",
+        "Sedan",
+        "SUV"
+      ],
+      "image": "https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=400"
+    },
+    {
+      "id": "ms-2",
+      "name": "Full Braking Service",
+      "categoryId": "c1",
+      "description": "Front and rear brake pad replacement and system bleeding.",
+      "status": "active",
+      "pricingType": "Fixed",
+      "estimatedDuration": "45 mins",
+      "supportedVehicles": [
+        "Hatchback",
+        "Sedan",
+        "SUV",
+        "Two Wheeler"
+      ],
+      "image": "https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=400"
+    },
+    {
+      "id": "ms-3",
+      "name": "Synthetic Oil Change",
+      "categoryId": "c1",
+      "description": "Synthetic grade oil refill and fuel filter replacement.",
+      "status": "active",
+      "pricingType": "Fixed",
+      "estimatedDuration": "30 mins",
+      "supportedVehicles": [
+        "Hatchback",
+        "Sedan",
+        "SUV"
+      ],
+      "image": "https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=400"
+    },
+    {
+      "id": "ms-4",
+      "name": "Exterior Foam Wash",
+      "categoryId": "c2",
+      "description": "High-pressure foam shampoo wash and tire scrub.",
+      "status": "active",
+      "pricingType": "Fixed",
+      "estimatedDuration": "20 mins",
+      "supportedVehicles": [
+        "Hatchback",
+        "Sedan",
+        "SUV",
+        "Two Wheeler"
+      ],
+      "image": "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=400"
+    },
+    {
+      "id": "ms-5",
+      "name": "Deep Detailing Interior",
+      "categoryId": "c2",
+      "description": "Vacuuming, upholstery polish, and fragrance alignment.",
+      "status": "active",
+      "pricingType": "Fixed",
+      "estimatedDuration": "90 mins",
+      "supportedVehicles": [
+        "Sedan",
+        "SUV"
+      ],
+      "image": "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=400"
+    },
+    {
+      "id": "ms-6",
+      "name": "Flatbed Recovery Towing",
+      "categoryId": "c3",
+      "description": "Flatbed highway recovery breakdown assistance.",
+      "status": "active",
+      "pricingType": "Range",
+      "estimatedDuration": "30 mins",
+      "supportedVehicles": [
+        "Hatchback",
+        "Sedan",
+        "SUV"
+      ],
+      "image": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400"
+    },
+    {
+      "id": "ms-7",
+      "name": "Hydraulic Underlift Towing",
+      "categoryId": "c3",
+      "description": "City towing support for standard sedans.",
+      "status": "active",
+      "pricingType": "Range",
+      "estimatedDuration": "35 mins",
+      "supportedVehicles": [
+        "Hatchback",
+        "Sedan"
+      ],
+      "image": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400"
+    },
+    {
+      "id": "ms-8",
+      "name": "Petrol / CNG Emission Test",
+      "categoryId": "c4",
+      "description": "Green PUC certificate checks for gaseous fuels.",
+      "status": "active",
+      "pricingType": "Fixed",
+      "estimatedDuration": "10 mins",
+      "supportedVehicles": [
+        "Hatchback",
+        "Sedan",
+        "SUV",
+        "Two Wheeler"
+      ],
+      "image": "https://images.unsplash.com/photo-1506015391300-4802dc74de2e?w=400"
+    },
+    {
+      "id": "ms-9",
+      "name": "Diesel PUC Certificate Check",
+      "categoryId": "c4",
+      "description": "Heavy diesel exhaust opacity checks.",
+      "status": "active",
+      "pricingType": "Fixed",
+      "estimatedDuration": "10 mins",
+      "supportedVehicles": [
+        "SUV"
+      ],
+      "image": "https://images.unsplash.com/photo-1506015391300-4802dc74de2e?w=400"
+    }
+  ],
+  "listings": []
+}
