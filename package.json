@@ -1,0 +1,16 @@
+{
+  "name": "mobility-platform-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install": "npm install --prefix roadmate",
+    "dev": "npm run dev:customer",
+    "dev:server": "npm run dev:server --prefix roadmate",
+    "dev:customer": "npm run dev:customer --prefix roadmate",
+    "dev:vendor": "npm run dev:vendor --prefix roadmate",
+    "dev:admin": "npm run dev:admin --prefix roadmate",
+    "dev:super-admin": "npm run dev:admin --prefix roadmate",
+    "db:migrate": "npm run db:migrate --prefix roadmate",
+    "db:seed": "npm run db:seed --prefix roadmate"
+  }
+}
