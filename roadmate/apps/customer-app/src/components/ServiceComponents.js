@@ -1,8 +1,8 @@
 // src/components/ServiceComponents.js
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 
-const { width } = Dimensions.get('window');
+
 
 // ── SERVICE CATEGORY CARD ──
 export const ServiceCategoryCard = React.memo(function ServiceCategoryCard({ cat, onPress }) {
@@ -112,10 +112,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
-    justifyContent: width > 600 ? 'flex-start' : 'space-between',
+    justifyContent: 'space-between',
   },
   categoryCard: {
-    width: width > 600 ? 180 : (width - 44) / 2,
+    flexBasis: '48%',
+    flexShrink: 1,
+    flexGrow: 0,
     backgroundColor: 'white',
     borderRadius: 20,
     overflow: 'hidden',

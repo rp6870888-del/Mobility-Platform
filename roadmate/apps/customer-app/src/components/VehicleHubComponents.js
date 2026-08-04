@@ -1,11 +1,14 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  Alert, 
-  Dimensions 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  Dimensions
 } from 'react-native';
 import { VehicleFilterDropdown } from './VehicleComponents';
 import { calculateExpiryStatus } from '../utils/vehicleHubUtils';
@@ -14,47 +17,55 @@ const { width } = Dimensions.get('window');
 
 // ── 1. VEHICLE HUB HEADER ──
 export function VehicleHubHeader({ title = 'Vehicle Hub', selectedFilter, onSelectFilter, onBack }) {
+  const insets = useSafeAreaInsets();
   return (
-    <View style={headerStyles.container}>
-      <View style={headerStyles.row}>
-        {onBack ? (
-          <TouchableOpacity onPress={onBack} style={headerStyles.backBtn} activeOpacity={0.75}>
-            <Text style={headerStyles.backArrow}>←</Text>
-          </TouchableOpacity>
-        ) : null}
-        <View style={headerStyles.titleBox}>
-          <Text style={headerStyles.title}>{title}</Text>
-          <Text style={headerStyles.subtitle}>Central documents & maintenance repository</Text>
+    <LinearGradient
+      colors={['#2563EB', '#1D4ED8']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={[headerStyles.container, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+    >
+      <View style={{ height: 120 - insets.top, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 }}>
+        <View style={headerStyles.row}>
+          {onBack ? (
+            <TouchableOpacity onPress={onBack} style={headerStyles.backBtn} activeOpacity={0.75}>
+              <Ionicons name="arrow-back" style={headerStyles.backArrow} />
+            </TouchableOpacity>
+          ) : null}
+          <View style={headerStyles.titleBox}>
+            <Text style={headerStyles.title} numberOfLines={1} ellipsizeMode="tail">{title}</Text>
+            <Text style={headerStyles.subtitle} numberOfLines={1} ellipsizeMode="tail">Central documents & maintenance repository</Text>
+          </View>
         </View>
+        {selectedFilter !== undefined && onSelectFilter ? (
+          <View style={{ flexShrink: 1, maxWidth: 160, alignItems: 'flex-end', justifyContent: 'center' }}>
+            <VehicleFilterDropdown
+              selectedOption={selectedFilter}
+              onSelectOption={onSelectFilter}
+              darkTheme={true}
+            />
+          </View>
+        ) : null}
       </View>
-      {selectedFilter !== undefined && onSelectFilter ? (
-        <VehicleFilterDropdown 
-          selectedOption={selectedFilter} 
-          onSelectOption={onSelectFilter} 
-          darkTheme={true} 
-        />
-      ) : null}
-    </View>
+    </LinearGradient>
   );
 }
 
 const headerStyles = StyleSheet.create({
   container: {
     backgroundColor: '#2563EB',
-    paddingTop: 54,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    paddingHorizontal: 0,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    flexDirection: 'column',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
     flex: 1,
+    flexShrink: 1,
+    marginRight: 12,
   },
   filterContainer: {
     marginTop: 2,
@@ -323,23 +334,23 @@ export function VehicleDocumentCard({ document, onViewDetails, onDownload, onSha
       </View>
 
       <View style={docCardStyles.actionsRow}>
-        <QuickActionButton 
-          label="View Details" 
-          icon="👁️" 
-          variant="primary" 
-          onPress={() => onViewDetails(document)} 
+        <QuickActionButton
+          label="View Details"
+          icon="👁️"
+          variant="primary"
+          onPress={() => onViewDetails(document)}
         />
-        <QuickActionButton 
-          label="Download" 
-          icon="📥" 
-          variant="secondary" 
-          onPress={handleDownloadPlaceholder} 
+        <QuickActionButton
+          label="Download"
+          icon="📥"
+          variant="secondary"
+          onPress={handleDownloadPlaceholder}
         />
-        <QuickActionButton 
-          label="Share" 
-          icon="🔗" 
-          variant="secondary" 
-          onPress={handleSharePlaceholder} 
+        <QuickActionButton
+          label="Share"
+          icon="🔗"
+          variant="secondary"
+          onPress={handleSharePlaceholder}
         />
       </View>
     </View>
@@ -438,9 +449,9 @@ export function ExpiryAlertCard({ urgentCount, expiringItems, onOpenItem }) {
 
       <View style={alertCardStyles.itemsList}>
         {expiringItems.map(item => (
-          <TouchableOpacity 
-            key={item.id} 
-            style={alertCardStyles.itemRow} 
+          <TouchableOpacity
+            key={item.id}
+            style={alertCardStyles.itemRow}
             onPress={() => onOpenItem(item)}
             activeOpacity={0.8}
           >
@@ -529,8 +540,8 @@ export function MaintenanceCategoryCard({ category, onReadMore }) {
         </View>
       ) : null}
 
-      <TouchableOpacity 
-        style={maintStyles.readBtn} 
+      <TouchableOpacity
+        style={maintStyles.readBtn}
         onPress={() => onReadMore(category)}
         activeOpacity={0.8}
       >

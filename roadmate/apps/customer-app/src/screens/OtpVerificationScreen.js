@@ -1,12 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Animated, Easing, ActivityIndicator, Dimensions } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const { width, height } = Dimensions.get('window');
 const CORRECT_OTP = '123456';
 
 export default function OtpVerificationScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
   // Extract parameters with defaults for safety
-  const { mode = 'email', email = 'rushikesh@google.com' } = route.params || {};
+  const { mode = 'login', mobile = '9876543210', email = 'rushikesh@roadmate.com' } = route.params || {};
 
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
@@ -22,7 +26,7 @@ export default function OtpVerificationScreen({ route, navigation }) {
   const errorShake = useRef(new Animated.Value(0)).current;
   const successScale = useRef(new Animated.Value(0)).current;
   const successOpacity = useRef(new Animated.Value(0)).current;
-  
+
   // Confetti animation triggers
   const confettiAnims = useRef([...Array(6)].map(() => new Animated.Value(0))).current;
 
@@ -109,7 +113,7 @@ export default function OtpVerificationScreen({ route, navigation }) {
   const verifyOtp = (code) => {
     setVerifying(true);
     setError('');
-    
+
     setTimeout(() => {
       setVerifying(false);
       if (code === CORRECT_OTP) {
@@ -130,7 +134,7 @@ export default function OtpVerificationScreen({ route, navigation }) {
           })
         ]).start();
       } else {
-        setError('Incorrect OTP. Please try again.');
+        setError('Incorrect OTP. Try entering 123456 (Demo Code).');
         setOtp(['', '', '', '', '', '']);
         shakeInputs();
         inputRefs.current[0]?.focus();
@@ -143,18 +147,6 @@ export default function OtpVerificationScreen({ route, navigation }) {
     setError('');
     setResendSeconds(30);
     inputRefs.current[0]?.focus();
-  };
-
-  // Safe display for long emails
-  const displayEmail = email.length > 24 ? email.slice(0, 12) + '...' + email.slice(-8) : email;
-
-  // Back navigation direction
-  const handleBack = () => {
-    if (mode === 'email') {
-      navigation.navigate('Login');
-    } else {
-      navigation.navigate('Welcome');
-    }
   };
 
   // Renders the Success Screen View inside the same page to maintain stack requirements
@@ -232,32 +224,37 @@ export default function OtpVerificationScreen({ route, navigation }) {
   return (
     <View style={styles.container}>
       {/* Header section */}
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <TouchableOpacity onPress={handleBack} style={styles.backButton} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={[styles.headerRow, { height: 120 - insets.top, alignItems: 'center' }]}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+            <Ionicons name="arrow-back" size={24} color="white" />
           </TouchableOpacity>
           <View>
             <Text style={styles.headerTitle}>OTP Verification</Text>
             <Text style={styles.headerSubtitle}>
-              {mode === 'google' ? 'via Google Account' : 'via Email'}
+              Two-Factor Authentication
             </Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <View style={styles.content}>
-        {/* Floating Shield Badge */}
+        {/* Floating Shield Badge Illustration Placeholder */}
         <Animated.View style={[styles.shieldBadge, { transform: [{ translateY: floatAnim }] }]}>
           <View style={styles.shieldShape}>
             <Text style={styles.shieldCheckMark}>✓</Text>
           </View>
         </Animated.View>
 
-        <Text style={styles.sectionTitle}>Enter Verification Code</Text>
+        <Text style={styles.sectionTitle}>Verify Your Number</Text>
         <Text style={styles.sectionSubtitle}>
-          We sent a 6-digit code to{'\n'}
-          <Text style={styles.emailHighlight}>{displayEmail}</Text>
+          Enter the 6-digit verification code sent to your registered mobile number: {'\n'}
+          <Text style={styles.mobileHighlight}>+91 {mobile}</Text>
         </Text>
 
         {/* OTP Input Boxes */}
@@ -285,6 +282,11 @@ export default function OtpVerificationScreen({ route, navigation }) {
         <Text style={styles.demoOtpHint}>
           Demo OTP: <Text style={styles.demoOtpBold}>123456</Text>
         </Text>
+
+        {/* Change Mobile Number Option */}
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.changePhoneButton}>
+          <Text style={styles.changePhoneText}>Change Mobile Number</Text>
+        </TouchableOpacity>
 
         {/* Error Message banner */}
         {error ? (
@@ -342,11 +344,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#2563EB',
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
-    shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 4,
   },
   headerRow: {
     flexDirection: 'row',
@@ -424,9 +421,9 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     textAlign: 'center',
     lineHeight: 18,
-    marginBottom: 32,
+    marginBottom: 24,
   },
-  emailHighlight: {
+  mobileHighlight: {
     color: '#2563EB',
     fontWeight: '700',
   },
@@ -464,11 +461,20 @@ const styles = StyleSheet.create({
   demoOtpHint: {
     fontSize: 12,
     color: '#9CA3AF',
-    marginBottom: 20,
+    marginBottom: 16,
   },
   demoOtpBold: {
     fontWeight: '700',
     color: '#2563EB',
+  },
+  changePhoneButton: {
+    marginBottom: 24,
+  },
+  changePhoneText: {
+    color: '#2563EB',
+    fontSize: 13,
+    fontWeight: '700',
+    textDecorationLine: 'underline',
   },
   errorBanner: {
     width: '100%',
@@ -537,7 +543,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#9CA3AF',
   },
-  // Success states classes
   successContainer: {
     flex: 1,
     backgroundColor: '#F8FAFC',
@@ -610,4 +615,3 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
-

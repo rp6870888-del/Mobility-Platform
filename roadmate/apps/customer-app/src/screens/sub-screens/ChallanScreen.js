@@ -1,27 +1,31 @@
 // roadmate/apps/customer-app/src/screens/sub-screens/ChallanScreen.js
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  ScrollView, 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
   FlatList,
-  ActivityIndicator, 
-  Alert, 
-  Modal 
+  ActivityIndicator,
+  Alert,
+  Modal
 } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { getChallanSummary, payChallan } from '../../services/challanService';
 import { VehicleFilterDropdown, ChallanCard } from '../../components/VehicleComponents';
 import { filterVehicles } from '../../utils/vehicleUtils';
 
 export default function ChallanScreen({ vehicles = [], initialVehicleId, onBack }) {
+  const insets = useSafeAreaInsets();
   const [selectedFilter, setSelectedFilter] = useState('All Vehicles');
   const filteredVehicles = filterVehicles(vehicles, selectedFilter);
 
   const [selectedVehicleId, setSelectedVehicleId] = useState(initialVehicleId || 'all');
   const [loading, setLoading] = useState(true);
-  
+
   // Dashboard statistics
   const [summary, setSummary] = useState(null);
   const [activeChallan, setActiveChallan] = useState(null);
@@ -48,7 +52,7 @@ export default function ChallanScreen({ vehicles = [], initialVehicleId, onBack 
             totalPending += data.pendingCount;
             totalPaid += data.paidCount;
             totalFine += data.totalPenalties;
-            
+
             const mapped = (data.recentChallans || []).map(c => ({
               ...c,
               vehicleName: v.name,
@@ -118,15 +122,24 @@ export default function ChallanScreen({ vehicles = [], initialVehicleId, onBack 
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={[styles.header, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Challan</Text>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={{ height: 120 - insets.top, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20 }}>
+          <View style={{ flex: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 12, marginRight: 12 }}>
+            <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
+              <Ionicons name="arrow-back" size={24} color="white" />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle} numberOfLines={1} ellipsizeMode="tail">Challan</Text>
+          </View>
+          <View style={{ flexShrink: 1, maxWidth: 160, alignItems: 'flex-end', justifyContent: 'center' }}>
+            <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} darkTheme={true} />
+          </View>
         </View>
-        <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} darkTheme={false} />
-      </View>
+      </LinearGradient>
 
       {/* Horizontal switcher list */}
       {vehicles.length > 0 && (
@@ -178,31 +191,31 @@ export default function ChallanScreen({ vehicles = [], initialVehicleId, onBack 
           {summary && (
             <View style={styles.statsContainer}>
               <View style={styles.statBox}>
+                <Text style={styles.statLabel}>Pending Challans</Text>
                 <Text style={styles.statNum}>{summary.pendingCount}</Text>
-                <Text style={styles.statLabel}>Pending</Text>
               </View>
               <View style={styles.statBox}>
+                <Text style={styles.statLabel}>Paid Challans</Text>
                 <Text style={[styles.statNum, { color: '#10B981' }]}>{summary.paidCount}</Text>
-                <Text style={styles.statLabel}>Paid</Text>
               </View>
-              <View style={[styles.statBox, { flex: 1.3 }]}>
+              <View style={styles.statBox}>
+                <Text style={styles.statLabel}>Pending Fine Amount</Text>
                 <Text style={[styles.statNum, { color: '#EF4444' }]}>₹{summary.totalPenalties}</Text>
-                <Text style={styles.statLabel}>Pending Fine</Text>
               </View>
             </View>
           )}
 
           {/* Sub-tabs for Pending / Paid / Recent */}
           <View style={styles.subTabContainer}>
-            <TouchableOpacity 
-              style={[styles.subTab, subTab === 'recent' && styles.subTabActive]} 
+            <TouchableOpacity
+              style={[styles.subTab, subTab === 'recent' && styles.subTabActive]}
               onPress={() => setSubTab('recent')}
               activeOpacity={0.7}
             >
               <Text style={[styles.subTabText, subTab === 'recent' && styles.subTabTextActive]}>Recent</Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.subTab, subTab === 'pending' && styles.subTabActive]} 
+            <TouchableOpacity
+              style={[styles.subTab, subTab === 'pending' && styles.subTabActive]}
               onPress={() => setSubTab('pending')}
               activeOpacity={0.7}
             >
@@ -210,8 +223,8 @@ export default function ChallanScreen({ vehicles = [], initialVehicleId, onBack 
                 Pending ({summary?.pendingCount || 0})
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.subTab, subTab === 'paid' && styles.subTabActive]} 
+            <TouchableOpacity
+              style={[styles.subTab, subTab === 'paid' && styles.subTabActive]}
               onPress={() => setSubTab('paid')}
               activeOpacity={0.7}
             >
@@ -237,10 +250,10 @@ export default function ChallanScreen({ vehicles = [], initialVehicleId, onBack 
                   {subTab === 'pending' ? 'No Pending Challans' : subTab === 'paid' ? 'No Paid Challans' : 'Zero Challans Found'}
                 </Text>
                 <Text style={styles.emptyDesc}>
-                  {subTab === 'pending' 
-                    ? 'No outstanding traffic violations found.' 
-                    : subTab === 'paid' 
-                      ? 'You have not paid any challans recently.' 
+                  {subTab === 'pending'
+                    ? 'No outstanding traffic violations found.'
+                    : subTab === 'paid'
+                      ? 'You have not paid any challans recently.'
                       : 'No traffic violations have been registered for this vehicle.'}
                 </Text>
               </View>
@@ -294,7 +307,7 @@ export default function ChallanScreen({ vehicles = [], initialVehicleId, onBack 
               </ScrollView>
 
               {activeChallan.status === 'Pending' ? (
-                <TouchableOpacity 
+                <TouchableOpacity
                   style={styles.payBtn}
                   onPress={() => handlePay(activeChallan.id)}
                   disabled={payingId !== null}
@@ -403,20 +416,22 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   statsContainer: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     gap: 10,
     paddingHorizontal: 20,
     paddingTop: 16,
     marginBottom: 8,
   },
   statBox: {
-    flex: 1,
+    width: '100%',
     backgroundColor: 'white',
     borderRadius: 18,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    padding: 12,
+    padding: 16,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
   },
   statNum: {
     fontSize: 18,
@@ -424,11 +439,10 @@ const styles = StyleSheet.create({
     color: '#1E293B',
   },
   statLabel: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '750',
     color: '#64748B',
     textTransform: 'uppercase',
-    marginTop: 4,
   },
   listPadding: {
     padding: 20,

@@ -1,15 +1,18 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // roadmate/apps/customer-app/src/screens/sub-screens/VehicleInfoScreen.js
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  ScrollView, 
-  ActivityIndicator, 
-  Alert, 
-  Dimensions, 
-  Image 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  ActivityIndicator,
+  Alert,
+  Dimensions,
+  Image
 } from 'react-native';
 import { getVehicleInfo } from '../../services/vehicleInfoService';
 import { VehicleFilterDropdown, VehicleInfoSection } from '../../components/VehicleComponents';
@@ -18,6 +21,7 @@ import { filterVehicles } from '../../utils/vehicleUtils';
 const { width } = Dimensions.get('window');
 
 export default function VehicleInfoScreen({ vehicles = [], initialVehicleId, onBack }) {
+  const insets = useSafeAreaInsets();
   const [selectedFilter, setSelectedFilter] = useState('All Vehicles');
   const filteredVehicles = filterVehicles(vehicles, selectedFilter);
 
@@ -56,25 +60,34 @@ export default function VehicleInfoScreen({ vehicles = [], initialVehicleId, onB
 
   const getVehicleImage = (v) => {
     if (!v) return require('../../../assets/vehicle_placeholder.png');
-    return v.images && v.images.length > 0 
-      ? { uri: v.images[0] } 
-      : v.image 
-        ? (typeof v.image === 'string' ? { uri: v.image } : v.image) 
+    return v.images && v.images.length > 0
+      ? { uri: v.images[0] }
+      : v.image
+        ? (typeof v.image === 'string' ? { uri: v.image } : v.image)
         : require('../../../assets/vehicle_placeholder.png');
   };
 
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={[styles.header, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Vehicle Info</Text>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={{ height: 120 - insets.top, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20 }}>
+          <View style={{ flex: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 12, marginRight: 12 }}>
+            <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
+              <Ionicons name="arrow-back" style={styles.backArrow} />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle} numberOfLines={1} ellipsizeMode="tail">Vehicle Info</Text>
+          </View>
+          <View style={{ flexShrink: 1, maxWidth: 160, alignItems: 'flex-end', justifyContent: 'center' }}>
+            <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} darkTheme={true} />
+          </View>
         </View>
-        <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} darkTheme={false} />
-      </View>
+      </LinearGradient>
 
       {/* Horizontal switcher list */}
       {vehicles.length > 0 && (
@@ -115,7 +128,7 @@ export default function VehicleInfoScreen({ vehicles = [], initialVehicleId, onB
             <View style={styles.overviewInfo}>
               <Text style={styles.overviewName}>{activeVehicle?.name || vahanInfo?.name}</Text>
               <Text style={styles.overviewNumber}>🪪 {activeVehicle?.number || vahanInfo?.number}</Text>
-              
+
               <View style={styles.badgesRow}>
                 <View style={styles.overviewBadge}>
                   <Text style={styles.overviewBadgeText}>⛽ {vahanInfo?.fuelType || activeVehicle?.fuel}</Text>

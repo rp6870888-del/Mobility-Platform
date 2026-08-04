@@ -1,140 +1,176 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Easing, ActivityIndicator } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import React, { useState, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Animated, Easing, ActivityIndicator, Dimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 
-const savedAccounts = [
-  { email: 'rp6870888@gmail.com', name: 'Rushikesh Patil', avatar: '👤' },
-  { email: 'rushikesh.work@gmail.com', name: 'Rushikesh (Work)', avatar: '💼' },
-  { email: 'rp@yahoo.in', name: 'Rushikesh Yahoo', avatar: '🅨' },
-];
+const { width } = Dimensions.get('window');
 
 export default function LoginScreen({ navigation }) {
-  const [selected, setSelected] = useState(null);
-  const [sending, setSending] = useState(false);
-  const floatAnim = useRef(new Animated.Value(0)).current;
+  const insets = useSafeAreaInsets();
+  const [mobile, setMobile] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    // Looping float animation for the Mail envelope badge
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatAnim, {
-          toValue: -4,
-          duration: 1500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(floatAnim, {
-          toValue: 0,
-          duration: 1500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
-  }, []);
+  const shakeAnim = useRef(new Animated.Value(0)).current;
+
+  const shakeScreen = () => {
+    Animated.sequence([
+      Animated.timing(shakeAnim, { toValue: -6, duration: 60, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 6, duration: 60, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -6, duration: 60, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 6, duration: 60, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 0, duration: 60, useNativeDriver: true }),
+    ]).start();
+  };
 
   const handleContinue = () => {
-    if (!selected) return;
-    setSending(true);
+    if (mobile.length !== 10) {
+      setError('Please enter a valid 10-digit mobile number.');
+      shakeScreen();
+      return;
+    }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      shakeScreen();
+      return;
+    }
+
+    setError('');
+    setLoading(true);
     setTimeout(() => {
-      setSending(false);
-      navigation.navigate('OtpVerification', { mode: 'email', email: selected });
-    }, 900);
+      setLoading(false);
+      // Navigate to OTP verification (2FA preparation)
+      navigation.navigate('OtpVerification', {
+        mode: 'login',
+        mobile: mobile,
+        email: 'rushikesh@roadmate.com' // Mock fallback email associated
+      });
+    }, 1000);
   };
 
   return (
     <View style={styles.container}>
-      {/* Header with blue gradient style */}
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <TouchableOpacity 
-            onPress={() => navigation.goBack()} 
-            style={styles.backButton}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.backArrow}>←</Text>
+      {/* Header */}
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={[styles.headerRow, { height: 120 - insets.top, alignItems: 'center' }]}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+            <Ionicons name="arrow-back" style={styles.backArrow} />
           </TouchableOpacity>
           <View>
-            <Text style={styles.headerTitle}>Choose Email</Text>
-            <Text style={styles.headerSubtitle}>Select account to continue</Text>
+            <Text style={styles.headerTitle}>Login</Text>
+            <Text style={styles.headerSubtitle}>Sign in to your account</Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Animated Mail Icon Badge */}
-        <Animated.View style={[styles.mailBadge, { transform: [{ translateY: floatAnim }] }]}>
-          <View style={styles.mailEnvelope}>
-            <View style={styles.mailEnvelopeFlap} />
-            <View style={styles.mailEnvelopeLines} />
+        {/* Brand Logo & Welcome message */}
+        <View style={styles.welcomeSection}>
+          <View style={styles.logoCircle}>
+            <View style={styles.routeIconLineContainer}>
+              <View style={styles.routeCircleOuter} />
+              <View style={styles.routeLineHorizontal} />
+              <View style={styles.routeCircleInner} />
+            </View>
           </View>
-        </Animated.View>
-
-        <Text style={styles.sectionTitle}>Which account?</Text>
-        <Text style={styles.sectionSubtitle}>
-          An OTP will be sent to the selected email address.
-        </Text>
-
-        {/* Accounts List */}
-        <View style={styles.listContainer}>
-          {savedAccounts.map((acc) => {
-            const isSelected = selected === acc.email;
-            return (
-              <TouchableOpacity
-                key={acc.email}
-                onPress={() => setSelected(acc.email)}
-                activeOpacity={0.85}
-                style={[
-                  styles.accountCard,
-                  isSelected ? styles.accountCardSelected : null,
-                ]}
-              >
-                {/* Avatar */}
-                <View style={[styles.avatarBox, isSelected ? styles.avatarBoxSelected : null]}>
-                  <Text style={styles.avatarText}>{acc.avatar}</Text>
-                </View>
-
-                {/* Details */}
-                <View style={styles.accountDetails}>
-                  <Text style={styles.accountName}>{acc.name}</Text>
-                  <Text style={styles.accountEmail} numberOfLines={1}>{acc.email}</Text>
-                </View>
-
-                {/* Checkbox circle indicator */}
-                <View style={[styles.checkCircle, isSelected ? styles.checkCircleSelected : null]}>
-                  {isSelected && <Text style={styles.checkMark}>✓</Text>}
-                </View>
-              </TouchableOpacity>
-            );
-          })}
+          <Text style={styles.welcomeTitle}>Welcome Back</Text>
+          <Text style={styles.welcomeSubtitle}>Sign in to continue accessing your RoadMate account securely.</Text>
         </View>
 
-        {/* Add Another Email */}
-        <TouchableOpacity style={styles.addEmailButton} activeOpacity={0.7}>
-          <Text style={styles.addEmailText}>+ Use a different email address</Text>
+        {/* Authentication Card */}
+        <Animated.View style={[styles.authCard, { transform: [{ translateX: shakeAnim }] }]}>
+          {/* Mobile Number Field */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Mobile Number</Text>
+            <View style={styles.phoneInputRow}>
+              <View style={styles.countryCodeBox}>
+                <Text style={styles.countryCodeText}>🇮🇳 +91</Text>
+              </View>
+              <View style={styles.phoneFieldWrapper}>
+                <Ionicons name="call" size={16} color="#64748B" style={{ marginRight: 8 }} />
+                <TextInput
+                  style={styles.phoneInput}
+                  placeholder="Enter 10-digit number"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                  maxLength={10}
+                  value={mobile}
+                  onChangeText={(t) => setMobile(t.replace(/[^0-9]/g, ''))}
+                />
+              </View>
+            </View>
+          </View>
+
+          {/* Password Field */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Password</Text>
+            <View style={styles.passwordInputRow}>
+              <Ionicons name="lock-closed" size={16} color="#64748B" style={{ marginRight: 8 }} />
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="Enter password"
+                placeholderTextColor="#9CA3AF"
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+              />
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeIconBox}>
+                <Ionicons name={showPassword ? "eye" : "eye-off"} size={20} color="#64748B" />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Forgot Password Link */}
+          <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} style={styles.forgotPasswordWrapper}>
+            <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+          </TouchableOpacity>
+
+          {error ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+              <Ionicons name="warning" size={16} color="#EF4444" style={{ marginRight: 6 }} />
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          ) : null}
+
+          {/* Continue Button */}
+          <TouchableOpacity
+            style={[styles.primaryButton, mobile.length === 10 && password.length >= 6 ? styles.buttonEnabled : styles.buttonDisabled]}
+            disabled={mobile.length !== 10 || password.length < 6 || loading}
+            onPress={handleContinue}
+            activeOpacity={0.88}
+          >
+            {loading ? <ActivityIndicator color="white" /> : <Text style={styles.buttonText}>Continue</Text>}
+          </TouchableOpacity>
+        </Animated.View>
+
+        {/* Divider */}
+        <View style={styles.dividerRow}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerText}>OR</Text>
+          <View style={styles.dividerLine} />
+        </View>
+
+        {/* Continue with Google */}
+        <TouchableOpacity style={styles.googleButton} activeOpacity={0.85}>
+          <Text style={styles.googleIcon}>G</Text>
+          <Text style={styles.googleButtonText}>Continue with Google</Text>
         </TouchableOpacity>
 
-        {/* Continue Button */}
-        <TouchableOpacity
-          disabled={!selected || sending}
-          onPress={handleContinue}
-          style={[
-            styles.continueButton,
-            selected ? styles.continueButtonEnabled : styles.continueButtonDisabled,
-          ]}
-          activeOpacity={0.88}
-        >
-          {sending ? (
-            <ActivityIndicator size="small" color="white" />
-          ) : (
-            <Text style={[styles.continueText, selected ? styles.continueTextEnabled : null]}>
-              Send OTP →
-            </Text>
-          )}
-        </TouchableOpacity>
-
-        <Text style={styles.securityNote}>
-          🔒 OTP expires in 5 minutes
-        </Text>
+        {/* Footer */}
+        <View style={styles.footerRow}>
+          <Text style={styles.footerText}>Don't have an account? </Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+            <Text style={styles.createAccountText}>Create Account</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </View>
   );
@@ -151,11 +187,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#2563EB',
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
-    shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 4,
   },
   headerRow: {
     flexDirection: 'row',
@@ -188,193 +219,255 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingTop: 32,
+    paddingTop: 24,
     paddingBottom: 40,
-    alignItems: 'center',
   },
-  mailBadge: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1.5,
-    borderColor: '#DBEAFE',
+  welcomeSection: {
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  logoCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: '#2563EB',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
     shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 5,
   },
-  mailEnvelope: {
+  routeIconLineContainer: {
     width: 30,
-    height: 20,
-    borderWidth: 2,
-    borderColor: '#2563EB',
-    borderRadius: 3,
-    position: 'relative',
+    height: 30,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  mailEnvelopeFlap: {
-    width: 22,
-    height: 11,
-    borderBottomWidth: 2,
-    borderLeftWidth: 2,
-    borderRightWidth: 2,
-    borderColor: '#2563EB',
-    borderBottomLeftRadius: 11,
-    borderBottomRightRadius: 11,
+  routeCircleOuter: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: 'white',
     position: 'absolute',
-    top: 0,
-  },
-  mailEnvelopeLines: {
-    width: 14,
-    height: 2,
-    backgroundColor: '#2563EB',
-    position: 'absolute',
+    left: 2,
     bottom: 4,
-    borderRadius: 1,
   },
-  sectionTitle: {
-    fontSize: 20,
+  routeLineHorizontal: {
+    width: 16,
+    height: 2,
+    backgroundColor: 'white',
+    position: 'absolute',
+    transform: [{ rotate: '-35deg' }],
+  },
+  routeCircleInner: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: 'white',
+    position: 'absolute',
+    right: 2,
+    top: 4,
+  },
+  welcomeTitle: {
+    fontSize: 24,
     fontWeight: '800',
-    color: '#111827',
-    textAlign: 'center',
+    color: '#0F172A',
     marginBottom: 6,
-  },
-  sectionSubtitle: {
-    fontSize: 13,
-    color: '#6B7280',
     textAlign: 'center',
-    marginBottom: 24,
-    lineHeight: 18,
   },
-  listContainer: {
-    width: '100%',
-    gap: 12,
+  welcomeSubtitle: {
+    fontSize: 13,
+    color: '#64748B',
+    textAlign: 'center',
+    lineHeight: 18,
+    paddingHorizontal: 10,
+  },
+  authCard: {
+    backgroundColor: 'white',
+    borderRadius: 24,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  inputContainer: {
     marginBottom: 16,
   },
-  accountCard: {
-    width: '100%',
+  inputLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#334155',
+    marginBottom: 8,
+  },
+  phoneInputRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  countryCodeBox: {
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  countryCodeText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1E293B',
+  },
+  phoneFieldWrapper: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'white',
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#E5E7EB',
-    borderRadius: 20,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 2,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
+    paddingLeft: 12,
   },
-  accountCardSelected: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#2563EB',
-    shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 18,
-    elevation: 3,
-  },
-  avatarBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: '#F1F5F9',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 14,
-  },
-  avatarBoxSelected: {
-    backgroundColor: '#DBEAFE',
-  },
-  avatarText: {
-    fontSize: 20,
-  },
-  accountDetails: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  accountName: {
+  inputIcon: {
     fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    marginRight: 8,
+    color: '#64748B',
   },
-  accountEmail: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 2,
+  phoneInput: {
+    flex: 1,
+    paddingVertical: 12,
+    paddingRight: 12,
+    fontSize: 14,
+    color: '#0F172A',
+    fontWeight: '500',
   },
-  checkCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+  passwordInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#D1D5DB',
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
+    paddingLeft: 12,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 12,
+    fontSize: 14,
+    color: '#0F172A',
+    fontWeight: '500',
+  },
+  eyeIconBox: {
+    paddingHorizontal: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  checkCircleSelected: {
-    backgroundColor: '#2563EB',
-    borderColor: '#2563EB',
+  eyeIconText: {
+    fontSize: 16,
   },
-  checkMark: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
+  forgotPasswordWrapper: {
+    alignSelf: 'flex-end',
+    marginBottom: 18,
   },
-  addEmailButton: {
-    width: '100%',
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: '#BFDBFE',
-    borderRadius: 20,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'white',
-    marginBottom: 24,
-  },
-  addEmailText: {
+  forgotPasswordText: {
+    fontSize: 13,
     color: '#2563EB',
+    fontWeight: '700',
+  },
+  errorText: {
+    color: '#DC2626',
     fontSize: 13,
     fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: 16,
   },
-  continueButton: {
+  primaryButton: {
     width: '100%',
     borderRadius: 20,
     paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
   },
-  continueButtonDisabled: {
-    backgroundColor: '#E5E7EB',
+  buttonDisabled: {
+    backgroundColor: '#E2E8F0',
   },
-  continueButtonEnabled: {
+  buttonEnabled: {
     backgroundColor: '#2563EB',
     shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
     elevation: 4,
   },
-  continueText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#9CA3AF',
-  },
-  continueTextEnabled: {
+  buttonText: {
     color: 'white',
+    fontSize: 15,
+    fontWeight: '700',
   },
-  securityNote: {
-    fontSize: 11,
-    color: '#9CA3AF',
-    textAlign: 'center',
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 24,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#E2E8F0',
+  },
+  dividerText: {
+    marginHorizontal: 12,
+    color: '#94A3B8',
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  googleButton: {
+    flexDirection: 'row',
+    width: '100%',
+    backgroundColor: 'white',
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    borderRadius: 20,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.02,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  googleIcon: {
+    color: '#0F172A',
+    fontSize: 16,
+    fontWeight: '900',
+    marginRight: 8,
+  },
+  googleButtonText: {
+    color: '#0F172A',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  footerRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  footerText: {
+    fontSize: 14,
+    color: '#64748B',
+  },
+  createAccountText: {
+    fontSize: 14,
+    color: '#2563EB',
+    fontWeight: '700',
   },
 });

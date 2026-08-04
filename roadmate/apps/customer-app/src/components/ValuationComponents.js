@@ -303,7 +303,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   selectorCard: {
-    width: (width - 50) / 2,
+    flexBasis: '48%',
+    flexShrink: 1,
+    flexGrow: 0,
     backgroundColor: '#F8FAFC',
     borderWidth: 1,
     borderColor: '#E2E8F0',

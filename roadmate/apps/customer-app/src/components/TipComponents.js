@@ -63,8 +63,8 @@ export const TipCard = React.memo(function TipCard({ tip, bookmarked, onBookmark
       </View>
 
       <View style={styles.tipCardContent}>
-        <Text style={styles.tipCardTitle} numberOfLines={2}>{tip.title}</Text>
-        <Text style={styles.tipCardDesc} numberOfLines={2}>{tip.description}</Text>
+        <Text style={styles.tipCardTitle} numberOfLines={3} ellipsizeMode="tail">{tip.title}</Text>
+        <Text style={styles.tipCardDesc} numberOfLines={2} ellipsizeMode="tail">{tip.description}</Text>
 
         <View style={styles.tipCardFooter}>
           <Text style={styles.tipCardMeta}>⏳ {tip.readTime} · 👤 {tip.author}</Text>
@@ -301,13 +301,11 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     position: 'relative',
+    flexDirection: 'column',
   },
   tipCardImg: {
     width: '100%',
     height: 160,
-    objectFit: 'cover',
-    objectPosition: 'center top',
-    transform: [{ scale: 1.32 }],
   },
   tipCardBadgeRow: {
     position: 'absolute',

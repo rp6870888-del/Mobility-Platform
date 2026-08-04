@@ -1,11 +1,15 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, Image, Modal, TextInput, Alert } from 'react-native';
 import { providers, getCategoryTheme, subscribeToAvailability } from '../../services/serviceMockData';
 import { AvailabilityBadge, EnquiryButton } from '../../components/ServiceComponents';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const { width } = Dimensions.get('window');
 
 export default function ProvidersListScreen({ category, onBack, onSelect, savedProviderIds, toggleSaveProvider }) {
+  const insets = useSafeAreaInsets();
   const [activeFilters, setActiveFilters] = useState([]);
   const [sortBy, setSortBy] = useState(null); // 'distance' | 'price'
   const [localProviders, setLocalProviders] = useState(providers);
@@ -18,7 +22,7 @@ export default function ProvidersListScreen({ category, onBack, onSelect, savedP
     });
     return unsubscribe;
   }, []);
-  
+
   // Enquiry states
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
   const [enquiryProvider, setEnquiryProvider] = useState(null);
@@ -87,10 +91,15 @@ export default function ProvidersListScreen({ category, onBack, onSelect, savedP
   return (
     <View style={styles.container}>
       {/* ── Header ── */}
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={[styles.headerRow, { height: 120 - insets.top, alignItems: 'center', marginBottom: 0 }]}>
           <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
+            <Ionicons name="arrow-back" style={styles.backArrow} />
           </TouchableOpacity>
           <View style={styles.titleContainer}>
             <View style={[styles.headerIconCircle, { backgroundColor: theme.bg }]}>
@@ -102,8 +111,10 @@ export default function ProvidersListScreen({ category, onBack, onSelect, savedP
             </View>
           </View>
         </View>
+      </LinearGradient>
 
-        {/* Filters pills ScrollView */}
+      {/* Filters pills ScrollView */}
+      <View style={{ backgroundColor: '#F8FAFC', paddingVertical: 10, borderBottomWidth: 1, borderColor: '#E2E8F0' }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterBar}>
           {filterPills.map((f) => {
             const isSort = f === 'Distance' || f === 'Price';
@@ -125,187 +136,189 @@ export default function ProvidersListScreen({ category, onBack, onSelect, savedP
         </ScrollView>
       </View>
 
-      {/* ── Providers list body ── */}
-      <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollPadding}>
-        <View style={styles.listContainer}>
-          {list.map((p) => {
-            const isSaved = savedProviderIds.includes(p.id);
+      <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false}>
+        {/* ── Providers list body ── */}
+        <View style={[styles.scrollPadding, { paddingTop: 10 }]}>
+          <View style={styles.listContainer}>
+            {list.map((p) => {
+              const isSaved = savedProviderIds.includes(p.id);
 
-            return (
-              <TouchableOpacity
-                key={p.id}
-                onPress={() => onSelect(p)}
-                style={styles.providerCard}
-                activeOpacity={0.9}
-              >
-                {/* Image Cover header */}
-                <View style={styles.cardImageContainer}>
-                  <Image source={theme.image} style={styles.cardImage} />
-                  
-                  {/* Emergency status pill */}
-                  {p.isEmergency && (
-                    <View style={styles.emergencyTag}>
-                      <Text style={styles.emergencyTagText}>EMERGENCY</Text>
-                    </View>
-                  )}
+              return (
+                <TouchableOpacity
+                  key={p.id}
+                  onPress={() => onSelect(p)}
+                  style={styles.providerCard}
+                  activeOpacity={0.9}
+                >
+                  {/* Image Cover header */}
+                  <View style={styles.cardImageContainer}>
+                    <Image source={theme.image} style={styles.cardImage} />
 
-                  {/* Offers tag */}
-                  {p.offer && (
-                    <View style={styles.offerTag}>
-                      <Text style={styles.offerTagText}>🎁 {p.offer}</Text>
-                    </View>
-                  )}
+                    {/* Emergency status pill */}
+                    {p.isEmergency && (
+                      <View style={styles.emergencyTag}>
+                        <Text style={styles.emergencyTagText}>EMERGENCY</Text>
+                      </View>
+                    )}
 
-                  {/* Favourite heart overlay */}
-                  <TouchableOpacity
-                    onPress={() => toggleSaveProvider(p.id)}
-                    style={styles.favOverlayButton}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={styles.favHeartEmoji}>{isSaved ? '❤️' : '🤍'}</Text>
-                  </TouchableOpacity>
-                </View>
+                    {/* Offers tag */}
+                    {p.offer && (
+                      <View style={styles.offerTag}>
+                        <Text style={styles.offerTagText}>🎁 {p.offer}</Text>
+                      </View>
+                    )}
 
-                {/* Body details info */}
-                <View style={styles.cardInfo}>
-                  <View style={styles.titleRow}>
-                    <View style={styles.titleTextGroup}>
-                      <Text style={styles.providerName} numberOfLines={1}>{p.name}</Text>
-                      <View style={styles.categoryRow}>
-                        <Text style={styles.categoryText}>{p.category}</Text>
-                        {p.verified && (
-                          <View style={{ gap: 4 }}>
-                            <View style={styles.verifiedBadge}>
-                              <Text style={styles.verifiedBadgeText}>🛡 Verified Business</Text>
+                    {/* Favourite heart overlay */}
+                    <TouchableOpacity
+                      onPress={() => toggleSaveProvider(p.id)}
+                      style={styles.favOverlayButton}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={styles.favHeartEmoji}>{isSaved ? '❤️' : '🤍'}</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Body details info */}
+                  <View style={styles.cardInfo}>
+                    <View style={styles.titleRow}>
+                      <View style={styles.titleTextGroup}>
+                        <Text style={styles.providerName} numberOfLines={1}>{p.name}</Text>
+                        <View style={styles.categoryRow}>
+                          <Text style={styles.categoryText}>{p.category}</Text>
+                          {p.verified && (
+                            <View style={{ gap: 4 }}>
+                              <View style={styles.verifiedBadge}>
+                                <Text style={styles.verifiedBadgeText}>🛡 Verified Business</Text>
+                              </View>
+                              <Text style={{ fontSize: 8, color: '#9CA3AF', fontWeight: '600' }}>Verified via Udyam Registration</Text>
                             </View>
-                            <Text style={{ fontSize: 8, color: '#9CA3AF', fontWeight: '600' }}>Verified via Udyam Registration</Text>
+                          )}
+                        </View>
+
+                        {p.category === 'Garage' && p.availability && (
+                          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
+                            <AvailabilityBadge status={p.availability} />
+                            {p.availability === 'Unavailable' && (
+                              <EnquiryButton onPress={() => handleOpenEnquiry(p)} />
+                            )}
                           </View>
                         )}
                       </View>
-                      
-                      {p.category === 'Garage' && p.availability && (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
-                          <AvailabilityBadge status={p.availability} />
-                          {p.availability === 'Unavailable' && (
-                            <EnquiryButton onPress={() => handleOpenEnquiry(p)} />
-                          )}
-                        </View>
-                      )}
+                      <View style={[styles.statusBadge, { backgroundColor: p.open ? '#E8F5E9' : '#FFEBEE' }]}>
+                        <Text style={[styles.statusBadgeText, { color: p.open ? '#2E7D32' : '#C62828' }]}>
+                          {p.open ? 'Open' : 'Closed'}
+                        </Text>
+                      </View>
                     </View>
-                    <View style={[styles.statusBadge, { backgroundColor: p.open ? '#E8F5E9' : '#FFEBEE' }]}>
-                      <Text style={[styles.statusBadgeText, { color: p.open ? '#2E7D32' : '#C62828' }]}>
-                        {p.open ? 'Open' : 'Closed'}
-                      </Text>
+
+                    <Text style={styles.providerAddress} numberOfLines={1}>📍 {p.address}</Text>
+
+                    {/* Meta stats footer row */}
+                    <View style={styles.metaRow}>
+                      <View style={styles.metaItem}>
+                        <Text style={styles.metaIcon}>⭐</Text>
+                        <Text style={styles.metaBold}>{p.rating}</Text>
+                        <Text style={styles.metaLabel}>({p.reviews})</Text>
+                      </View>
+
+                      <View style={styles.metaItem}>
+                        <Text style={styles.metaIcon}>🧭</Text>
+                        <Text style={styles.metaText}>{p.distance} km</Text>
+                      </View>
+
+                      <View style={styles.metaItem}>
+                        <Text style={styles.metaIcon}>🕒</Text>
+                        <Text style={styles.metaText}>{p.hours}</Text>
+                      </View>
                     </View>
                   </View>
+                </TouchableOpacity>
+              );
+            })}
 
-                  <Text style={styles.providerAddress} numberOfLines={1}>📍 {p.address}</Text>
+            {list.length === 0 && (
+              <View style={styles.emptyList}>
+                <Text style={styles.emptyEmoji}>🔍</Text>
+                <Text style={styles.emptyTitle}>No Providers Found</Text>
+                <Text style={styles.emptyDesc}>Try adjusting your filters or select a different category.</Text>
+              </View>
+            )}
 
-                  {/* Meta stats footer row */}
-                  <View style={styles.metaRow}>
-                    <View style={styles.metaItem}>
-                      <Text style={styles.metaIcon}>⭐</Text>
-                      <Text style={styles.metaBold}>{p.rating}</Text>
-                      <Text style={styles.metaLabel}>({p.reviews})</Text>
-                    </View>
-
-                    <View style={styles.metaItem}>
-                      <Text style={styles.metaIcon}>🧭</Text>
-                      <Text style={styles.metaText}>{p.distance} km</Text>
-                    </View>
-
-                    <View style={styles.metaItem}>
-                      <Text style={styles.metaIcon}>🕒</Text>
-                      <Text style={styles.metaText}>{p.hours}</Text>
-                    </View>
+            {/* ── ENQUIRY MODAL SHEET ── */}
+            <Modal visible={enquiryModalOpen} transparent animationType="slide">
+              <TouchableOpacity
+                style={styles.modalOverlay}
+                activeOpacity={1}
+                onPress={() => setEnquiryModalOpen(false)}
+              >
+                <View style={styles.modalContent}>
+                  <View style={styles.modalHeader}>
+                    <Text style={styles.modalTitle}>Service Enquiry</Text>
+                    <TouchableOpacity onPress={() => setEnquiryModalOpen(false)} style={styles.modalCloseBtn}>
+                      <Text style={styles.modalCloseText}>✕</Text>
+                    </TouchableOpacity>
                   </View>
+
+                  <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                    <Text style={styles.modalSubtitle}>
+                      Submit an enquiry to <Text style={{ fontWeight: '800', color: '#1E293B' }}>{enquiryProvider?.name}</Text>
+                    </Text>
+
+                    <View style={styles.inputGroup}>
+                      <Text style={styles.inputLabel}>YOUR NAME</Text>
+                      <TextInput
+                        style={styles.textInput}
+                        value={enquiryName}
+                        onChangeText={setEnquiryName}
+                        placeholder="Enter name"
+                      />
+                    </View>
+
+                    <View style={styles.inputGroup}>
+                      <Text style={styles.inputLabel}>PHONE NUMBER</Text>
+                      <TextInput
+                        style={styles.textInput}
+                        value={enquiryPhone}
+                        onChangeText={setEnquiryPhone}
+                        placeholder="Enter phone number"
+                        keyboardType="phone-pad"
+                      />
+                    </View>
+
+                    <View style={styles.inputGroup}>
+                      <Text style={styles.inputLabel}>VEHICLE MODEL</Text>
+                      <TextInput
+                        style={styles.textInput}
+                        value={enquiryVehicle}
+                        onChangeText={setEnquiryVehicle}
+                        placeholder="e.g. Nexon EV, Activa 6G"
+                      />
+                    </View>
+
+                    <View style={styles.inputGroup}>
+                      <Text style={styles.inputLabel}>ENQUIRY MESSAGE</Text>
+                      <TextInput
+                        style={[styles.textInput, { height: 80, textAlignVertical: 'top' }]}
+                        value={enquiryMessage}
+                        onChangeText={setEnquiryMessage}
+                        multiline
+                        numberOfLines={3}
+                        placeholder="Type your requirements..."
+                      />
+                    </View>
+
+                    <TouchableOpacity
+                      style={styles.submitBtn}
+                      onPress={handleSubmitEnquiry}
+                      activeOpacity={0.88}
+                    >
+                      <Text style={styles.submitBtnText}>Submit Enquiry</Text>
+                    </TouchableOpacity>
+                  </ScrollView>
                 </View>
               </TouchableOpacity>
-            );
-          })}
-
-          {list.length === 0 && (
-            <View style={styles.emptyList}>
-              <Text style={styles.emptyEmoji}>🔍</Text>
-              <Text style={styles.emptyTitle}>No Providers Found</Text>
-              <Text style={styles.emptyDesc}>Try adjusting your filters or select a different category.</Text>
-            </View>
-          )}
-
-          {/* ── ENQUIRY MODAL SHEET ── */}
-          <Modal visible={enquiryModalOpen} transparent animationType="slide">
-            <TouchableOpacity 
-              style={styles.modalOverlay} 
-              activeOpacity={1} 
-              onPress={() => setEnquiryModalOpen(false)}
-            >
-              <View style={styles.modalContent}>
-                <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>Service Enquiry</Text>
-                  <TouchableOpacity onPress={() => setEnquiryModalOpen(false)} style={styles.modalCloseBtn}>
-                    <Text style={styles.modalCloseText}>✕</Text>
-                  </TouchableOpacity>
-                </View>
-                
-                <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
-                  <Text style={styles.modalSubtitle}>
-                    Submit an enquiry to <Text style={{ fontWeight: '800', color: '#1E293B' }}>{enquiryProvider?.name}</Text>
-                  </Text>
-                  
-                  <View style={styles.inputGroup}>
-                    <Text style={styles.inputLabel}>YOUR NAME</Text>
-                    <TextInput 
-                      style={styles.textInput}
-                      value={enquiryName}
-                      onChangeText={setEnquiryName}
-                      placeholder="Enter name"
-                    />
-                  </View>
-
-                  <View style={styles.inputGroup}>
-                    <Text style={styles.inputLabel}>PHONE NUMBER</Text>
-                    <TextInput 
-                      style={styles.textInput}
-                      value={enquiryPhone}
-                      onChangeText={setEnquiryPhone}
-                      placeholder="Enter phone number"
-                      keyboardType="phone-pad"
-                    />
-                  </View>
-
-                  <View style={styles.inputGroup}>
-                    <Text style={styles.inputLabel}>VEHICLE MODEL</Text>
-                    <TextInput 
-                      style={styles.textInput}
-                      value={enquiryVehicle}
-                      onChangeText={setEnquiryVehicle}
-                      placeholder="e.g. Nexon EV, Activa 6G"
-                    />
-                  </View>
-
-                  <View style={styles.inputGroup}>
-                    <Text style={styles.inputLabel}>ENQUIRY MESSAGE</Text>
-                    <TextInput 
-                      style={[styles.textInput, { height: 80, textAlignVertical: 'top' }]}
-                      value={enquiryMessage}
-                      onChangeText={setEnquiryMessage}
-                      multiline
-                      numberOfLines={3}
-                      placeholder="Type your requirements..."
-                    />
-                  </View>
-
-                  <TouchableOpacity 
-                    style={styles.submitBtn} 
-                    onPress={handleSubmitEnquiry}
-                    activeOpacity={0.88}
-                  >
-                    <Text style={styles.submitBtnText}>Submit Enquiry</Text>
-                  </TouchableOpacity>
-                </ScrollView>
-              </View>
-            </TouchableOpacity>
-          </Modal>
+            </Modal>
+          </View>
         </View>
       </ScrollView>
     </View>

@@ -29,7 +29,6 @@ config.resolver.nodeModulesPaths = [
   path.resolve(workspaceRoot, 'node_modules'),
 ];
 
-// 3. Force Metro to resolve react and react-dom to single instances
 config.resolver.extraNodeModules = new Proxy(
   {
     react: resolvePackage('react'),
@@ -41,10 +40,17 @@ config.resolver.extraNodeModules = new Proxy(
   },
   {
     get: (target, name) => {
-      if (name in target) {
-        return target[name];
+      if (typeof name === 'string') {
+        if (name in target) {
+          return target[name];
+        }
+        // Do not intercept relative or absolute paths
+        if (name.startsWith('.') || name.startsWith('/') || path.isAbsolute(name)) {
+          return undefined;
+        }
+        return resolvePackage(name);
       }
-      return resolvePackage(name);
+      return target[name];
     },
   }
 );
@@ -62,36 +68,24 @@ config.server = {
 };
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (moduleName === 'react') {
-    return {
-      filePath: path.resolve(projectRoot, 'node_modules', 'react', 'index.js'),
-      type: 'sourceFile',
-    };
+  const localPackages = [
+    'react',
+    'react-dom',
+    'react-native',
+    'expo',
+    'react-native-safe-area-context',
+    'react-native-screens',
+    'expo-status-bar',
+    'expo-asset'
+  ];
+
+  for (const pkg of localPackages) {
+    if (moduleName === pkg || moduleName.startsWith(pkg + '/')) {
+      const localPath = path.resolve(projectRoot, 'node_modules', moduleName);
+      return context.resolveRequest(context, localPath, platform);
+    }
   }
-  if (moduleName === 'react/jsx-runtime') {
-    return {
-      filePath: path.resolve(projectRoot, 'node_modules', 'react', 'jsx-runtime.js'),
-      type: 'sourceFile',
-    };
-  }
-  if (moduleName === 'react/jsx-dev-runtime') {
-    return {
-      filePath: path.resolve(projectRoot, 'node_modules', 'react', 'jsx-dev-runtime.js'),
-      type: 'sourceFile',
-    };
-  }
-  if (moduleName === 'react-dom') {
-    return {
-      filePath: path.resolve(projectRoot, 'node_modules', 'react-dom', 'index.js'),
-      type: 'sourceFile',
-    };
-  }
-  if (moduleName === 'react-dom/client') {
-    return {
-      filePath: path.resolve(projectRoot, 'node_modules', 'react-dom', 'client.js'),
-      type: 'sourceFile',
-    };
-  }
+
   return context.resolveRequest(context, moduleName, platform);
 };
 

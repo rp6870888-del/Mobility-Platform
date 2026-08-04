@@ -121,7 +121,6 @@ export const ReminderBanner = React.memo(function ReminderBanner({ reminders = [
         horizontal 
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.reminderScrollContent}
-        snapToInterval={width - 40}
         decelerationRate="fast"
       >
         {reminders.map((rem, idx) => {
@@ -619,7 +618,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   reminderCard: {
-    width: width - 40,
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
