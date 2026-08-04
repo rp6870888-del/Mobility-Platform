@@ -7,7 +7,7 @@ const workspaceRoot = path.resolve(projectRoot, '../..');
 
 const config = getDefaultConfig(projectRoot);
 
-// 1. Watch all files within the monorepo
+// Watch all files within the monorepo
 config.watchFolders = [workspaceRoot];
 
 // Helper to resolve single instance of critical packages
@@ -55,11 +55,15 @@ config.resolver.extraNodeModules = new Proxy(
   }
 );
 
+// Web middleware fix
 config.server = {
   ...config.server,
-  enhanceMiddleware: (middleware, server) => {
+  enhanceMiddleware: (middleware) => {
     return (req, res, next) => {
-      if (req.url.includes('platform=web') && req.url.includes('transform.engine=hermes')) {
+      if (
+        req.url.includes('platform=web') &&
+        req.url.includes('transform.engine=hermes')
+      ) {
         req.url = req.url.replace('&transform.engine=hermes', '');
       }
       return middleware(req, res, next);

@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
+<<<<<<< HEAD
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+=======
+>>>>>>> d191579ee26aa35bc7ee6591e6c1f77f8c2a59b2
 import {
   View,
   Text,

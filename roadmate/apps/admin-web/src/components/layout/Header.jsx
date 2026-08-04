@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout, Button, Avatar, Dropdown, Menu, Space } from 'antd';
-import { MenuUnfoldOutlined, MenuFoldOutlined, UserOutlined, LogoutOutlined } from '@ant-design/icons';
+import { MenuUnfoldOutlined, MenuFoldOutlined, UserOutlined, LogoutOutlined, SettingOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
 const { Header: AntHeader } = Layout;
@@ -9,24 +9,35 @@ export default function Header({ collapsed, onToggle }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    // Clean session mock
     localStorage.removeItem('admin_authenticated');
-    navigate('/login');
+    navigate('/');
+  };
+
+  const handleMenuClick = (key) => {
+    if (key === 'profile') navigate('/profile');
+    else if (key === 'settings') navigate('/settings');
+    else if (key === 'password') navigate('/settings');
+    else if (key === 'logout') handleLogout();
   };
 
   const userMenu = (
-    <Menu className="rounded-xl shadow-lg border border-slate-100 p-2">
+    <Menu className="rounded-xl shadow-lg border border-slate-100 p-2" onClick={({ key }) => handleMenuClick(key)}>
       <Menu.Item key="profile" icon={<UserOutlined />} className="rounded-lg font-sans">
-        Profile Settings
+        My Profile
+      </Menu.Item>
+      <Menu.Item key="settings" icon={<SettingOutlined />} className="rounded-lg font-sans">
+        Account Settings
+      </Menu.Item>
+      <Menu.Item key="password" icon={<LockOutlined />} className="rounded-lg font-sans">
+        Change Password
       </Menu.Item>
       <Menu.Divider />
       <Menu.Item 
         key="logout" 
         icon={<LogoutOutlined className="text-rose-500" />} 
-        onClick={handleLogout}
         className="rounded-lg text-rose-500 hover:bg-rose-50 font-sans"
       >
-        Sign Out
+        Logout
       </Menu.Item>
     </Menu>
   );

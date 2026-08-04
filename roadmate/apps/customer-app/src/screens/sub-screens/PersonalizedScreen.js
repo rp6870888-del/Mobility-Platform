@@ -11,6 +11,17 @@ import {
   Dimensions,
   Image,
   Linking
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Modal,
+  TextInput,
+  Alert,
+  Dimensions,
+  Image
 } from 'react-native';
 import {
   ProfileHeader,

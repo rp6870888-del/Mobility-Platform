@@ -14,5 +14,8 @@
     "dev:admin": "npm run dev --workspace=admin-web",
     "db:migrate": "npm run prisma:migrate --workspace=server",
     "db:seed": "npm run prisma:seed --workspace=server"
+  },
+  "devDependencies": {
+    "sucrase": "^3.35.1"
   }
 }
