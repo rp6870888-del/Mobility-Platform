@@ -1,4 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Dimensions, ActivityIndicator, Alert, Image, Linking } from 'react-native';
 import apiClient from '../services/apiClient';
 import DashboardTab from './sub-screens/DashboardTab';
@@ -283,7 +286,7 @@ function PlaceholderScreen({ title, onBack }) {
     <View style={styles.subScreenContainer}>
       <View style={styles.subScreenHeader}>
         <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
-          <Text style={styles.backArrow}>←</Text>
+          <Ionicons name="arrow-back" style={styles.backArrow} />
         </TouchableOpacity>
         <Text style={styles.subScreenHeaderTitle}>{title}</Text>
       </View>
@@ -301,7 +304,7 @@ function SupportScreen({ onBack }) {
     <View style={styles.subScreenContainer}>
       <View style={styles.subScreenHeader}>
         <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
-          <Text style={styles.backArrow}>←</Text>
+          <Ionicons name="arrow-back" style={styles.backArrow} />
         </TouchableOpacity>
         <Text style={styles.subScreenHeaderTitle}>Support & Help</Text>
       </View>
@@ -320,8 +323,8 @@ function SupportScreen({ onBack }) {
 
         <View style={styles.supportCard}>
           <Text style={styles.supportCardTitle}>Contact Support</Text>
-          <TouchableOpacity 
-            style={styles.contactRow} 
+          <TouchableOpacity
+            style={styles.contactRow}
             activeOpacity={0.7}
             onPress={() => Linking.openURL('tel:+18001234567').catch(() => Alert.alert('Hotline', 'Call: +1 (800) 123-4567'))}
           >
@@ -331,8 +334,8 @@ function SupportScreen({ onBack }) {
               <Text style={styles.contactValue}>+1 (800) 123-4567</Text>
             </View>
           </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.contactRow, styles.borderTop]} 
+          <TouchableOpacity
+            style={[styles.contactRow, styles.borderTop]}
             activeOpacity={0.7}
             onPress={() => Linking.openURL('mailto:support@roadmate.com').catch(() => Alert.alert('Email', 'Email: support@roadmate.com'))}
           >
@@ -347,8 +350,8 @@ function SupportScreen({ onBack }) {
         <View style={styles.supportCard}>
           <Text style={styles.supportCardTitle}>Report an Issue</Text>
           <Text style={styles.reportText}>Encountered a bug or a service issue? Tap below to report it directly to our technical team.</Text>
-          <TouchableOpacity 
-            style={styles.reportButton} 
+          <TouchableOpacity
+            style={styles.reportButton}
             activeOpacity={0.8}
             onPress={() => Alert.alert('Bug Report', 'Thank you for your report. Our technical team has been notified.')}
           >
@@ -365,7 +368,7 @@ function AboutScreen({ onBack }) {
     <View style={styles.subScreenContainer}>
       <View style={styles.subScreenHeader}>
         <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
-          <Text style={styles.backArrow}>←</Text>
+          <Ionicons name="arrow-back" style={styles.backArrow} />
         </TouchableOpacity>
         <Text style={styles.subScreenHeaderTitle}>About Roadmate</Text>
       </View>
@@ -1128,6 +1131,7 @@ export default function CustomerDashboardScreen({ navigation }) {
             onOpenExpenseTracker={handleOpenExpenseTracker}
             onOpenFuelTracker={handleOpenFuelTracker}
             onOpenChallan={handleOpenChallan}
+            pageScrollRef={pageScrollRef}
           />
         );
       case 'services':
@@ -1136,8 +1140,8 @@ export default function CustomerDashboardScreen({ navigation }) {
             onBack={() => setTab('home')}
             onSelectCategory={(cat) => {
               if (cat === 'Two Wheelers' || cat === 'Four Wheelers') {
-                const msg = cat === 'Two Wheelers' 
-                  ? 'Two Wheeler showrooms will be available soon.' 
+                const msg = cat === 'Two Wheelers'
+                  ? 'Two Wheeler showrooms will be available soon.'
                   : 'Four Wheeler showrooms will be available soon.';
                 Alert.alert('Coming Soon', msg, [{ text: 'Got It' }]);
                 return;
@@ -1221,16 +1225,8 @@ export default function CustomerDashboardScreen({ navigation }) {
           )}
           {renderContent()}
         </View>
-      ) : (
-        <ScrollView
-          ref={pageScrollRef}
-          style={styles.pageScroll}
-          contentContainerStyle={[
-            styles.pageScrollContent,
-            styles.pageScrollWithBottomNav
-          ]}
-          showsVerticalScrollIndicator={false}
-        >
+      ) : tab === 'home' ? (
+        <View style={{ flex: 1 }}>
           {isOffline && (
             <View style={styles.offlineBanner}>
               <Text style={styles.offlineText}>⚠️ Working Offline. Check connection.</Text>
@@ -1244,22 +1240,44 @@ export default function CustomerDashboardScreen({ navigation }) {
             </View>
           )}
           {/* Active screen content */}
-          <View style={styles.mainContainer}>
+          <View style={{ flex: 1 }}>
             {renderContent()}
           </View>
-        </ScrollView>
+        </View>
+      ) : (
+        <View style={{ flex: 1, paddingBottom: 72 }}>
+          {isOffline && (
+            <View style={styles.offlineBanner}>
+              <Text style={styles.offlineText}>⚠️ Working Offline. Check connection.</Text>
+              <TouchableOpacity onPress={simulateRetry} style={styles.retryButton} disabled={isRetrying}>
+                {isRetrying ? (
+                  <ActivityIndicator size="small" color="white" />
+                ) : (
+                  <Text style={styles.retryButtonText}>Retry</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
+          {renderContent()}
+        </View>
       )}
 
       {/* Custom Bottom Nav Bar - FIXED AT BOTTOM */}
       {!screen && (
         <View style={styles.bottomNav}>
           <TouchableOpacity onPress={() => setTab('home')} style={styles.navButton} activeOpacity={0.7}>
-            <Text style={[styles.navIcon, tab === 'home' ? styles.navIconActive : null]}>🏠</Text>
+            <Image
+              source={require('../../assets/drawer_icons/home.png')}
+              style={[styles.bottomNavIcon, tab === 'home' ? styles.bottomNavIconActive : null]}
+            />
             <Text style={[styles.navText, tab === 'home' ? styles.navTextActive : null]}>Home</Text>
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => setTab('services')} style={styles.navButton} activeOpacity={0.7}>
-            <Text style={[styles.navIcon, tab === 'services' ? styles.navIconActive : null]}>🛠️</Text>
+            <Image
+              source={require('../../assets/drawer_icons/services.png')}
+              style={[styles.bottomNavIcon, tab === 'services' ? styles.bottomNavIconActive : null]}
+            />
             <Text style={[styles.navText, tab === 'services' ? styles.navTextActive : null]}>Services</Text>
           </TouchableOpacity>
 
@@ -1269,7 +1287,10 @@ export default function CustomerDashboardScreen({ navigation }) {
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => setTab('personalized')} style={styles.navButton} activeOpacity={0.7}>
-            <Text style={[styles.navIcon, tab === 'personalized' ? styles.navIconActive : null]}>🚗</Text>
+            <Image
+              source={require('../../assets/drawer_icons/my_vehicles.png')}
+              style={[styles.bottomNavIcon, tab === 'personalized' ? styles.bottomNavIconActive : null]}
+            />
             <Text style={[styles.navText, tab === 'personalized' ? styles.navTextActive : null]}>My Vehicles</Text>
           </TouchableOpacity>
         </View>
@@ -1397,6 +1418,7 @@ export default function CustomerDashboardScreen({ navigation }) {
 // These will be fully replaced with standalone files and premium layout screens
 // ── FAVORITES SCREEN (inline component, backend-ready) ──
 function FavoritesScreen({ favorites = [], onRemove, onBack }) {
+  const insets = useSafeAreaInsets();
   const CATEGORY_ICONS = {
     'Fuel Station': '⛽', 'Garage': '🔧', 'Accessories': '🛍️',
     'Vehicle Dealer': '🚗', 'Tyre Shop': '⚫', 'Washing': '🚧', 'Insurance': '🛡️',
@@ -1408,17 +1430,22 @@ function FavoritesScreen({ favorites = [], onRemove, onBack }) {
   return (
     <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
       {/* Header */}
-      <View style={{ backgroundColor: '#1E293B', paddingTop: 54, paddingBottom: 16, paddingHorizontal: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={{ height: 120, paddingTop: insets.top, justifyContent: 'center' }}
+      >
+        <View style={{ height: 120 - insets.top, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20 }}>
           <TouchableOpacity onPress={onBack} style={{ padding: 4 }}>
-            <Text style={{ fontSize: 22, color: '#FFFFFF' }}>←</Text>
+            <Ionicons name="arrow-back" style={{ fontSize: 22, color: '#FFFFFF' }} />
           </TouchableOpacity>
           <View>
             <Text style={{ fontSize: 20, fontWeight: '900', color: '#FFFFFF' }}>❤️ Favorites</Text>
-            <Text style={{ fontSize: 11, color: '#94A3B8', fontWeight: '600', marginTop: 1 }}>{favorites.length} saved item{favorites.length !== 1 ? 's' : ''}</Text>
+            <Text style={{ fontSize: 11, color: 'rgba(219, 234, 254, 0.85)', fontWeight: '600', marginTop: 1 }}>{favorites.length} saved item{favorites.length !== 1 ? 's' : ''}</Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
       {/* Category filter */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ backgroundColor: '#FFF', paddingVertical: 10, maxHeight: 52 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
         {CATEGORY_FILTER_OPTIONS.map(opt => (
@@ -1467,7 +1494,6 @@ const styles = StyleSheet.create({
     paddingBottom: 88,
   },
   mainContainer: {
-    flex: 1,
   },
   bottomNav: {
     position: 'absolute',
@@ -1499,6 +1525,16 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   navIconActive: {
+    opacity: 1,
+  },
+  bottomNavIcon: {
+    width: 22,
+    height: 22,
+    resizeMode: 'contain',
+    opacity: 0.4,
+    marginBottom: 2,
+  },
+  bottomNavIconActive: {
     opacity: 1,
   },
   navText: {

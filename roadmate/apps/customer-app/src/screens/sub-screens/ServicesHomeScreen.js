@@ -1,20 +1,24 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // roadmate/apps/customer-app/src/screens/sub-screens/ServicesHomeScreen.js
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Dimensions, Modal } from 'react-native';
 import { categories, providers } from '../../services/serviceMockData';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { CategorySection } from '../../components/ServiceComponents';
 
 const { width } = Dimensions.get('window');
 
 export default function ServicesHomeScreen({ onBack, onSelectCategory, savedProviderIds, toggleSaveProvider, onSelectProvider }) {
+  const insets = useSafeAreaInsets();
   const [search, setSearch] = useState('');
   const [comingSoonModal, setComingSoonModal] = useState({ visible: false, title: '', message: '' });
 
   const handleCategorySelect = (catId, catObj) => {
     const isComingSoon = catObj?.comingSoon || catId === 'Two Wheelers' || catId === 'Four Wheelers';
     if (isComingSoon) {
-      const msg = catObj?.comingSoonMessage || (catId === 'Two Wheelers' 
-        ? 'Two Wheeler showrooms will be available soon.' 
+      const msg = catObj?.comingSoonMessage || (catId === 'Two Wheelers'
+        ? 'Two Wheeler showrooms will be available soon.'
         : 'Four Wheeler showrooms will be available soon.');
       setComingSoonModal({
         visible: true,
@@ -69,10 +73,15 @@ export default function ServicesHomeScreen({ onBack, onSelectCategory, savedProv
   return (
     <View style={styles.container}>
       {/* ── Premium Header ── */}
-      <View style={styles.header}>
-        <View style={styles.headerTopRow}>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={[styles.headerTopRow, { height: 120 - insets.top, alignItems: 'center', marginBottom: 0 }]}>
           <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
+            <Ionicons name="arrow-back" style={styles.backArrow} />
           </TouchableOpacity>
           <View style={styles.locationContainer}>
             <Text style={styles.locationTitle}>YOUR LOCATION</Text>
@@ -82,8 +91,10 @@ export default function ServicesHomeScreen({ onBack, onSelectCategory, savedProv
             </View>
           </View>
         </View>
+      </LinearGradient>
 
-        {/* Search & Location Bar */}
+      {/* Search & Location Bar */}
+      <View style={{ backgroundColor: '#F8FAFC', paddingVertical: 10 }}>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
             <Text style={styles.searchIcon}>🔍</Text>

@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -11,6 +12,11 @@ import {
   Modal,
   Alert
 } from 'react-native';
+<<<<<<< HEAD
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+=======
+>>>>>>> d191579ee26aa35bc7ee6591e6c1f77f8c2a59b2
 import {
   CategoryChip,
   TipCard,
@@ -196,6 +202,7 @@ export default function TipsScreen({
   onTrackRecentlyViewed,
   onOpenServicesCategory
 }) {
+  const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState('articles'); // articles | reels | saved
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -272,8 +279,13 @@ export default function TipsScreen({
   return (
     <View style={styles.container}>
       {/* Header bar */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={[styles.headerLeft, { height: 120 - insets.top, alignItems: 'center' }]}>
           <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
             <Text style={styles.backArrow}>←</Text>
           </TouchableOpacity>
@@ -282,7 +294,7 @@ export default function TipsScreen({
             <Text style={styles.headerSubtitle}>Keep your ride in showroom condition</Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* Tabs segment controller */}
       <View style={styles.tabBar}>

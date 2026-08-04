@@ -1,19 +1,22 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // src/screens/sub-screens/VehicleValuationScreen.js
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  ScrollView, 
-  TextInput, 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  TextInput,
   Alert,
   ActivityIndicator
 } from 'react-native';
-import { 
-  VehicleSummaryCard, 
-  FactorCard, 
-  ConditionSelector, 
+import {
+  VehicleSummaryCard,
+  FactorCard,
+  ConditionSelector,
   EstimateButton,
   DepreciationChart,
   MarketInsightCard,
@@ -27,6 +30,7 @@ import { VehicleFilterDropdown, VehicleValueCard, VehiclePriceCard, VehicleTrend
 import { filterVehicles } from '../../utils/vehicleUtils';
 
 export default function VehicleValuationScreen({ vehicles = [], initialVehicleId, onBack }) {
+  const insets = useSafeAreaInsets();
   const [selectedFilter, setSelectedFilter] = useState('All Vehicles');
   const filteredVehicles = filterVehicles(vehicles, selectedFilter);
 
@@ -53,7 +57,7 @@ export default function VehicleValuationScreen({ vehicles = [], initialVehicleId
   const [accidentHistory, setAccidentHistory] = useState('No'); // Yes | No
   const [prevOwners, setPrevOwners] = useState('0'); // 0 | 1 | 2 | 3+
   const [serviceHistory, setServiceHistory] = useState('Complete'); // Complete | Partial | Unknown
-  
+
   // Advanced condition details
   const [tyreCondition, setTyreCondition] = useState('Good'); // Excellent | Good | Average | Needs Replacement
   const [batteryHealth, setBatteryHealth] = useState('Good'); // Excellent | Good | Weak
@@ -128,15 +132,24 @@ export default function VehicleValuationScreen({ vehicles = [], initialVehicleId
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={[styles.header, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Vehicle Value</Text>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={{ height: 120 - insets.top, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20 }}>
+          <View style={{ flex: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 12, marginRight: 12 }}>
+            <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
+              <Ionicons name="arrow-back" style={styles.backArrow} />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle} numberOfLines={1} ellipsizeMode="tail">Vehicle Value</Text>
+          </View>
+          <View style={{ flexShrink: 1, maxWidth: 160, alignItems: 'flex-end', justifyContent: 'center' }}>
+            <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} vehicles={vehicles} darkTheme={true} />
+          </View>
         </View>
-        <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} vehicles={vehicles} darkTheme={false} />
-      </View>
+      </LinearGradient>
 
       <ScrollView style={styles.body} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollPadding}>
         {/* Vehicle Selection Chips */}
@@ -176,19 +189,19 @@ export default function VehicleValuationScreen({ vehicles = [], initialVehicleId
         {/* Estimation Result Card & Refresh Button */}
         {!loading && result && (
           <View style={{ marginBottom: 16 }}>
-            <VehicleValueCard 
+            <VehicleValueCard
               value={result.formattedValue}
               age={result.age}
               date={result.lastUpdated}
             />
-            <VehiclePriceCard 
+            <VehiclePriceCard
               lowestPrice={new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(result.lowestPrice)}
               highestPrice={new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(result.highestPrice)}
             />
-            
+
             {/* Refresh Valuation Placeholder Button */}
-            <TouchableOpacity 
-              style={styles.refreshValuationBtn} 
+            <TouchableOpacity
+              style={styles.refreshValuationBtn}
               onPress={handleCalculateValuation}
               activeOpacity={0.8}
             >
@@ -200,7 +213,7 @@ export default function VehicleValuationScreen({ vehicles = [], initialVehicleId
         {/* Valuation input fields (Condition & Parameters) */}
         <View style={styles.formContainer}>
           <Text style={styles.formSectionHeading}>Valuation Parameters</Text>
-          
+
           {/* Current Odometer input */}
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Current Odometer Reading (km)</Text>
@@ -224,11 +237,11 @@ export default function VehicleValuationScreen({ vehicles = [], initialVehicleId
           <View style={styles.factorsSection}>
             <Text style={styles.factorsHeading}>Factors Affecting Value</Text>
             {result.factors?.map((f, i) => (
-              <FactorCard 
+              <FactorCard
                 key={i}
-                title={f.title} 
-                value={f.value} 
-                impact={f.impact} 
+                title={f.title}
+                value={f.value}
+                impact={f.impact}
               />
             ))}
           </View>

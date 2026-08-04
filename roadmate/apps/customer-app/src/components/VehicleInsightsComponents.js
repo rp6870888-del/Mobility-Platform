@@ -111,18 +111,18 @@ export const ChallanSummaryCard = React.memo(function ChallanSummaryCard({ summa
       <Text style={styles.cardTitle}>Challan Statistics Summary</Text>
       <View style={styles.statsRow}>
         <View style={styles.statBox}>
-          <Text style={styles.statNum}>{summary.total}</Text>
           <Text style={styles.statLabel}>Total Challans</Text>
+          <Text style={styles.statNum}>{summary.total}</Text>
         </View>
-        <View style={[styles.statBox, styles.borderLeft]}>
+        <View style={styles.statBox}>
+          <Text style={styles.statLabel}>Pending</Text>
           <Text style={[styles.statNum, { color: summary.pending > 0 ? '#EF4444' : '#111827' }]}>
             {summary.pending}
           </Text>
-          <Text style={styles.statLabel}>Pending</Text>
         </View>
-        <View style={[styles.statBox, styles.borderLeft]}>
-          <Text style={styles.statNum}>{summary.paid}</Text>
+        <View style={styles.statBox}>
           <Text style={styles.statLabel}>Paid</Text>
+          <Text style={styles.statNum}>{summary.paid}</Text>
         </View>
       </View>
 
@@ -262,7 +262,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   gridItem: {
-    width: (width - 74) / 2,
+    flexBasis: '48%',
+    flexShrink: 1,
+    flexGrow: 0,
     backgroundColor: '#F8FAFC',
     borderRadius: 12,
     padding: 12,
@@ -310,13 +312,20 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   statsRow: {
-    flexDirection: 'row',
+    flexDirection: 'column',
+    gap: 10,
     marginBottom: 16,
   },
   statBox: {
-    flex: 1,
+    width: '100%',
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
+    justifyContent: 'space-between',
+    backgroundColor: '#F8FAFC',
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
   },
   borderLeft: {
     borderLeftWidth: 1,

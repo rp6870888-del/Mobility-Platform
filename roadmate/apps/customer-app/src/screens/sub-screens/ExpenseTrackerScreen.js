@@ -1,5 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // roadmate/apps/customer-app/src/screens/sub-screens/ExpenseTrackerScreen.js
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   Modal, TextInput, Alert, ActivityIndicator, Dimensions
@@ -24,6 +27,7 @@ import { filterVehicles } from '../../utils/vehicleUtils';
 const { width } = Dimensions.get('window');
 
 export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, onBack }) {
+  const insets = useSafeAreaInsets();
   // ── Tabs: dashboard | history | analytics | vehicles ──
   const [activeTab, setActiveTab] = useState('dashboard');
 
@@ -35,33 +39,33 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
   const [loading, setLoading] = useState(false);
 
   // ── Data ──
-  const [expenses, setExpenses]             = useState([]);
+  const [expenses, setExpenses] = useState([]);
   const [overallSummary, setOverallSummary] = useState(null);
-  const [analyticsData, setAnalyticsData]   = useState(null);
+  const [analyticsData, setAnalyticsData] = useState(null);
   const [vehicleSummaries, setVehicleSummaries] = useState({});
-  const [monthlyTrend, setMonthlyTrend]     = useState([]);
-  const [vehicleWise, setVehicleWise]       = useState([]);
+  const [monthlyTrend, setMonthlyTrend] = useState([]);
+  const [vehicleWise, setVehicleWise] = useState([]);
   const [fuelVsMaintenance, setFuelVsMaintenance] = useState(null);
 
   // ── History filters ──
-  const [searchQuery, setSearchQuery]       = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [selectedSort, setSelectedSort]     = useState('Latest First');
+  const [selectedSort, setSelectedSort] = useState('Latest First');
 
   // ── Modals ──
-  const [expenseModalOpen, setExpenseModalOpen]   = useState(false);
-  const [editingExpenseId, setEditingExpenseId]   = useState(null);
-  const [detailsModalOpen, setDetailsModalOpen]   = useState(false);
+  const [expenseModalOpen, setExpenseModalOpen] = useState(false);
+  const [editingExpenseId, setEditingExpenseId] = useState(null);
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [selectedExpenseDetails, setSelectedExpenseDetails] = useState(null);
 
   // ── Form ──
-  const [formVehicleId, setFormVehicleId]     = useState(vehicles[0]?.id || '');
-  const [formCategory, setFormCategory]       = useState('Fuel');
-  const [formAmount, setFormAmount]           = useState('');
-  const [formDate, setFormDate]               = useState('');
-  const [formVendor, setFormVendor]           = useState('');
+  const [formVehicleId, setFormVehicleId] = useState(vehicles[0]?.id || '');
+  const [formCategory, setFormCategory] = useState('Fuel');
+  const [formAmount, setFormAmount] = useState('');
+  const [formDate, setFormDate] = useState('');
+  const [formVendor, setFormVendor] = useState('');
   const [formDescription, setFormDescription] = useState('');
-  const [submitting, setSubmitting]           = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // ── Load / Reload (Fix filter flickering: quiet background update) ──
   const reloadData = useCallback(async () => {
@@ -112,13 +116,13 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
   ).sort((a, b) => {
     if (selectedSort === 'Oldest First') return new Date(a.date) - new Date(b.date);
     if (selectedSort === 'Highest Amount') return b.amount - a.amount;
-    if (selectedSort === 'Lowest Amount')  return a.amount - b.amount;
+    if (selectedSort === 'Lowest Amount') return a.amount - b.amount;
     return new Date(b.date) - new Date(a.date);
   });
 
   // ── Derived: form vehicles matching the selected vehicle category filter ──
-  const availableFormVehicles = editingExpenseId 
-    ? vehicles 
+  const availableFormVehicles = editingExpenseId
+    ? vehicles
     : filterVehicles(vehicles, selectedFilter);
 
   // ── Add / Edit form helpers ──
@@ -153,11 +157,11 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
     if (!formVehicleId) {
       const isTwoW = selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler';
       const isFourW = selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler';
-      const msg = isTwoW 
-        ? 'No two-wheelers are available. Add a two-wheeler first.' 
-        : isFourW 
-        ? 'No four-wheelers are available. Add a four-wheeler first.' 
-        : 'Please select a vehicle.';
+      const msg = isTwoW
+        ? 'No two-wheelers are available. Add a two-wheeler first.'
+        : isFourW
+          ? 'No four-wheelers are available. Add a four-wheeler first.'
+          : 'Please select a vehicle.';
       Alert.alert('Vehicle Required', msg);
       return;
     }
@@ -176,14 +180,14 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
     setSubmitting(true);
     try {
       const payload = {
-        vehicleId:   formVehicleId,
+        vehicleId: formVehicleId,
         vehicleName: vehicle ? `${vehicle.name || vehicle.model}${vehicle.number ? ' (' + vehicle.number + ')' : ''}` : 'Vehicle',
-        category:    formCategory,
-        amount:      parseFloat(formAmount),
-        date:        formDate,
-        vendor:      formVendor || 'General',
+        category: formCategory,
+        amount: parseFloat(formAmount),
+        date: formDate,
+        vendor: formVendor || 'General',
         description: formDescription,
-        source:      'Manual'
+        source: 'Manual'
       };
       if (editingExpenseId) {
         await updateExpense(editingExpenseId, payload);
@@ -294,11 +298,11 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
               <View style={styles.analyticsCard}>
                 <Text style={styles.analyticsCardTitle}>Category Breakdown</Text>
                 {[
-                  { label: 'Fuel',        value: fuelVsMaintenance.fuel,        color: '#EF4444' },
-                  { label: 'Maintenance', value: fuelVsMaintenance.maintenance,  color: '#3B82F6' },
-                  { label: 'Insurance',   value: fuelVsMaintenance.insurance,    color: '#10B981' },
-                  { label: 'Penalty',     value: fuelVsMaintenance.penalty,      color: '#DC2626' },
-                  { label: 'Other',       value: fuelVsMaintenance.other,        color: '#8B5CF6' },
+                  { label: 'Fuel', value: fuelVsMaintenance.fuel, color: '#EF4444' },
+                  { label: 'Maintenance', value: fuelVsMaintenance.maintenance, color: '#3B82F6' },
+                  { label: 'Insurance', value: fuelVsMaintenance.insurance, color: '#10B981' },
+                  { label: 'Penalty', value: fuelVsMaintenance.penalty, color: '#DC2626' },
+                  { label: 'Other', value: fuelVsMaintenance.other, color: '#8B5CF6' },
                 ].filter(r => r.value > 0).map(row => {
                   const pct = fuelVsMaintenance.total > 0 ? (row.value / fuelVsMaintenance.total) * 100 : 0;
                   return (
@@ -358,30 +362,39 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
   return (
     <View style={styles.container}>
       {/* ── HEADER ── */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          {onBack && (
-            <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
-              <Text style={styles.backArrow}>←</Text>
-            </TouchableOpacity>
-          )}
-          <Text style={styles.headerTitle}>Expense Tracker</Text>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={{ height: 120 - insets.top, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20 }}>
+          <View style={styles.headerLeft}>
+            {onBack && (
+              <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
+                <Ionicons name="arrow-back" style={styles.backArrow} />
+              </TouchableOpacity>
+            )}
+            <Text style={styles.headerTitle} numberOfLines={1} ellipsizeMode="tail">Expense Tracker</Text>
+          </View>
+          <View style={{ flexShrink: 1, maxWidth: 160, alignItems: 'flex-end', justifyContent: 'center' }}>
+            <VehicleFilterDropdown
+              selectedOption={selectedFilter}
+              onSelectOption={setSelectedFilter}
+              vehicles={vehicles}
+              darkTheme={true}
+            />
+          </View>
         </View>
-        <VehicleFilterDropdown
-          selectedOption={selectedFilter}
-          onSelectOption={setSelectedFilter}
-          vehicles={vehicles}
-          darkTheme={false}
-        />
-      </View>
+      </LinearGradient>
 
       {/* ── TAB BAR ── */}
       <View style={styles.tabBar}>
         {[
           { key: 'dashboard', icon: '📊', label: 'Dashboard' },
-          { key: 'history',   icon: '📋', label: 'History'   },
+          { key: 'history', icon: '📋', label: 'History' },
           { key: 'analytics', icon: '📈', label: 'Analytics' },
-          { key: 'vehicles',  icon: '🚗', label: 'Vehicles'  },
+          { key: 'vehicles', icon: '🚗', label: 'Vehicles' },
         ].map(tab => (
           <TouchableOpacity
             key={tab.key}
@@ -427,8 +440,8 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
                     {selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler'
                       ? 'No two-wheelers are available. Add a two-wheeler first.'
                       : selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler'
-                      ? 'No four-wheelers are available. Add a four-wheeler first.'
-                      : 'No vehicles are available. Add a vehicle first.'}
+                        ? 'No four-wheelers are available. Add a four-wheeler first.'
+                        : 'No vehicles are available. Add a vehicle first.'}
                   </Text>
                 </View>
               ) : (
@@ -536,15 +549,15 @@ export default function ExpenseTrackerScreen({ vehicles = [], initialVehicleId, 
             {selectedExpenseDetails && (
               <ScrollView showsVerticalScrollIndicator={false}>
                 {[
-                  { l: 'Vehicle',      v: selectedExpenseDetails.vehicleName },
-                  { l: 'Category',     v: selectedExpenseDetails.category },
-                  { l: 'Amount',       v: formatINR(selectedExpenseDetails.amount) },
-                  { l: 'Date',         v: selectedExpenseDetails.date },
-                  { l: 'Vendor',       v: selectedExpenseDetails.vendor },
-                  { l: 'Status',       v: selectedExpenseDetails.status || 'Paid' },
-                  { l: 'Source',       v: selectedExpenseDetails.source || 'Manual' },
-                  { l: 'Linked To',    v: selectedExpenseDetails.linkedModule || 'None' },
-                  { l: 'Description',  v: selectedExpenseDetails.description || '—' },
+                  { l: 'Vehicle', v: selectedExpenseDetails.vehicleName },
+                  { l: 'Category', v: selectedExpenseDetails.category },
+                  { l: 'Amount', v: formatINR(selectedExpenseDetails.amount) },
+                  { l: 'Date', v: selectedExpenseDetails.date },
+                  { l: 'Vendor', v: selectedExpenseDetails.vendor },
+                  { l: 'Status', v: selectedExpenseDetails.status || 'Paid' },
+                  { l: 'Source', v: selectedExpenseDetails.source || 'Manual' },
+                  { l: 'Linked To', v: selectedExpenseDetails.linkedModule || 'None' },
+                  { l: 'Description', v: selectedExpenseDetails.description || '—' },
                 ].map(row => (
                   <View key={row.l} style={styles.detailRow}>
                     <Text style={styles.detailLabel}>{row.l}</Text>
@@ -566,10 +579,10 @@ const styles = StyleSheet.create({
 
   // Header
   header: { backgroundColor: '#1E293B', paddingTop: 54, paddingBottom: 16, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, flexShrink: 1, marginRight: 12 },
   backBtn: { padding: 4 },
   backArrow: { fontSize: 22, color: '#FFFFFF' },
-  headerTitle: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
+  headerTitle: { fontSize: 20, fontWeight: '900', color: '#FFFFFF', flex: 1, flexShrink: 1 },
 
   // Tab bar
   tabBar: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },

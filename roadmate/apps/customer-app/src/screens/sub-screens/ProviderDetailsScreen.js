@@ -1,7 +1,9 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // roadmate/apps/customer-app/src/screens/sub-screens/ProviderDetailsScreen.js
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking, Dimensions, Image, Modal, TextInput, Alert } from 'react-native';
 import { getCategoryTheme, subscribeToAvailability } from '../../services/serviceMockData';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvailabilityBadge } from '../../components/ServiceComponents';
 import { BusinessVerificationCard } from '../../components/VendorVerificationComponents';
 
@@ -16,6 +18,7 @@ const timeSlots = [
 ];
 
 export default function ProviderDetailsScreen({ provider, category, vehicles, onBack, onNavigate, savedProviderIds, toggleSaveProvider }) {
+  const insets = useSafeAreaInsets();
   if (!provider) return null;
 
   const theme = getCategoryTheme(category);
@@ -117,181 +120,163 @@ export default function ProviderDetailsScreen({ provider, category, vehicles, on
 
   return (
     <View style={styles.container}>
-      {/* Cover Image Hero Section */}
-      <View style={styles.heroSection}>
-        <Image source={theme.image} style={styles.heroImage} />
-        
-        {/* Decorative Gradient Overlay */}
-        <View style={styles.heroGradient} />
-
-        {/* Floating Headers */}
-        <View style={styles.headerFloatingRow}>
-          <TouchableOpacity onPress={onBack} style={styles.floatingButton} activeOpacity={0.7}>
-            <Text style={styles.floatArrow}>←</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => toggleSaveProvider(provider.id)} style={styles.floatingButton} activeOpacity={0.7}>
-            <Text style={styles.floatHeart}>{isSaved ? '❤️' : '🤍'}</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Categories Pill Badge Overlay */}
-        <View style={styles.categoryBadgeOverlay}>
-          <View style={[styles.categoryPill, { backgroundColor: theme.color }]}>
-            <Text style={styles.categoryPillText}>{theme.icon} {category}</Text>
-          </View>
-        </View>
+      {/* Floating Headers */}
+      <View style={[styles.headerFloatingRow, { top: insets.top > 0 ? insets.top + 10 : 20 }]}>
+        <TouchableOpacity onPress={onBack} style={styles.floatingButton} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" style={styles.floatArrow} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => toggleSaveProvider(provider.id)} style={styles.floatingButton} activeOpacity={0.7}>
+          <Text style={styles.floatHeart}>{isSaved ? '❤️' : '🤍'}</Text>
+        </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollPadding}>
+      <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false}>
+        {/* Cover Image Hero Section */}
+        <View style={styles.heroSection}>
+          <Image source={theme.image} style={styles.heroImage} />
+
+          {/* Decorative Gradient Overlay */}
+          <View style={styles.heroGradient} />
+
+          {/* Categories Pill Badge Overlay */}
+          <View style={styles.categoryBadgeOverlay}>
+            <View style={[styles.categoryPill, { backgroundColor: theme.color }]}>
+              <Text style={styles.categoryPillText}>{theme.icon} {category}</Text>
+            </View>
+          </View>
+        </View>
+
         {/* Main Details Overlay Card */}
-        <View style={styles.detailsCard}>
-          <View style={styles.detailsHeader}>
-            <View style={styles.titleRow}>
-              <View style={styles.titleBlock}>
-                <Text style={styles.providerName}>{provider.name}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                  {provider.verified && (
-                    <View style={styles.verifiedBadge}>
-                      <Text style={styles.verifiedBadgeText}>🛡 Verified Business</Text>
-                    </View>
-                  )}
-                  {provider.category === 'Garage' && localAvailability && (
-                    <AvailabilityBadge status={localAvailability} />
-                  )}
+        <View style={styles.scrollPadding}>
+          <View style={styles.detailsCard}>
+            <View style={styles.detailsHeader}>
+              <View style={styles.titleRow}>
+                <View style={styles.titleBlock}>
+                  <Text style={styles.providerName}>{provider.name}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    {provider.verified && (
+                      <View style={styles.verifiedBadge}>
+                        <Text style={styles.verifiedBadgeText}>🛡 Verified Business</Text>
+                      </View>
+                    )}
+                    {provider.category === 'Garage' && localAvailability && (
+                      <AvailabilityBadge status={localAvailability} />
+                    )}
+                  </View>
                 </View>
               </View>
-            </View>
-            <View style={[styles.statusBadge, { backgroundColor: provider.open ? '#E8F5E9' : '#FFEBEE' }]}>
-              <Text style={[styles.statusText, { color: provider.open ? '#2E7D32' : '#C62828' }]}>
-                {provider.open ? '● Open Now' : '● Closed'}
-              </Text>
-            </View>
-          </View>
-
-          {/* Rating stars */}
-          <View style={styles.ratingRow}>
-            {[...Array(5)].map((_, i) => (
-              <Text key={i} style={[styles.starIcon, { color: i < Math.floor(provider.rating) ? '#F59E0B' : '#E5E7EB' }]}>★</Text>
-            ))}
-            <Text style={styles.ratingVal}>{provider.rating}</Text>
-            <Text style={styles.reviewsCount}>({provider.reviews} reviews)</Text>
-          </View>
-
-          {/* Business description */}
-          <Text style={styles.descriptionText}>{provider.description}</Text>
-
-          {/* Core Info list */}
-          <View style={styles.infoLinesList}>
-            <View style={styles.infoLine}>
-              <Text style={styles.infoLineEmoji}>📍</Text>
-              <Text style={styles.infoLineText}>{provider.address}</Text>
-            </View>
-            <View style={styles.infoLine}>
-              <Text style={styles.infoLineEmoji}>🧭</Text>
-              <Text style={styles.infoLineText}>{provider.distance} km away from your location</Text>
-            </View>
-            <View style={styles.infoLine}>
-              <Text style={styles.infoLineEmoji}>🕒</Text>
-              <Text style={styles.infoLineText}>{provider.hours} (Mon – Sun)</Text>
-            </View>
-          </View>
-        </View>
-
-        {provider.verified && (
-          <BusinessVerificationCard provider={provider} />
-        )}
-
-        {/* Contact Actions Row */}
-        <View style={styles.actionsContainer}>
-          <TouchableOpacity onPress={handleCall} style={styles.callButton} activeOpacity={0.85}>
-            <Text style={styles.actionButtonText}>📞 Call Provider</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={handleWhatsApp} style={styles.whatsappButton} activeOpacity={0.85}>
-            <Text style={styles.actionButtonText}>💬 WhatsApp</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* MapMyIndia Navigation Placeholder */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>🗺️ Location & Navigation</Text>
-          <View style={styles.mapStub}>
-            <View style={styles.mapStubGrid}>
-              <View style={styles.mapStubLine} />
-              <View style={styles.mapStubDot} />
-            </View>
-            <View style={styles.mapDetailsOverlay}>
-              <Text style={styles.mapEngineText}>MapMyIndia Engine</Text>
-              <TouchableOpacity onPress={() => onNavigate(provider)} style={styles.viewMapBtn}>
-                <Text style={styles.viewMapBtnText}>Start Turn-by-Turn GPS</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-
-        {/* Available checklist services */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Services Offered & Pricing</Text>
-          <View style={styles.servicesList}>
-            {provider.services.map((s) => (
-              <View key={s.name} style={styles.serviceItemRow}>
-                <View style={styles.serviceItemInfo}>
-                  <Text style={styles.serviceItemDot}>•</Text>
-                  <Text style={styles.serviceItemName}>{s.name}</Text>
-                </View>
-                <Text style={styles.serviceItemPrice}>₹{s.price}</Text>
+              <View style={[styles.statusBadge, { backgroundColor: provider.open ? '#E8F5E9' : '#FFEBEE' }]}>
+                <Text style={[styles.statusText, { color: provider.open ? '#2E7D32' : '#C62828' }]}>
+                  {provider.open ? '● Open Now' : '● Closed'}
+                </Text>
               </View>
-            ))}
-          </View>
-        </View>
+            </View>
 
-        {/* Reviews Section */}
-        {provider.reviewsList && provider.reviewsList.length > 0 && (
+            {/* Rating stars */}
+            <View style={styles.ratingRow}>
+              {[...Array(5)].map((_, i) => (
+                <Text key={i} style={[styles.starIcon, { color: i < Math.floor(provider.rating) ? '#F59E0B' : '#E5E7EB' }]}>★</Text>
+              ))}
+              <Text style={styles.ratingVal}>{provider.rating}</Text>
+              <Text style={styles.reviewsCount}>({provider.reviews} reviews)</Text>
+            </View>
+
+            {/* Business description */}
+            <Text style={styles.descriptionText}>{provider.description}</Text>
+
+            {/* Core Info list */}
+            <View style={styles.infoLinesList}>
+              <View style={styles.infoLine}>
+                <Text style={styles.infoLineEmoji}>📍</Text>
+                <Text style={styles.infoLineText}>{provider.address}</Text>
+              </View>
+              <View style={styles.infoLine}>
+                <Text style={styles.infoLineEmoji}>🧭</Text>
+                <Text style={styles.infoLineText}>{provider.distance} km away from your location</Text>
+              </View>
+              <View style={styles.infoLine}>
+                <Text style={styles.infoLineEmoji}>🕒</Text>
+                <Text style={styles.infoLineText}>{provider.hours} (Mon – Sun)</Text>
+              </View>
+            </View>
+          </View>
+
+          {provider.verified && (
+            <BusinessVerificationCard provider={provider} />
+          )}
+
+          {/* Contact Actions Row */}
+          <View style={styles.actionsContainer}>
+            <TouchableOpacity onPress={handleCall} style={styles.callButton} activeOpacity={0.85}>
+              <Text style={styles.actionButtonText}>📞 Call Provider</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={handleWhatsApp} style={styles.whatsappButton} activeOpacity={0.85}>
+              <Text style={styles.actionButtonText}>💬 WhatsApp</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* MapMyIndia Navigation Placeholder */}
           <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>User Reviews ({provider.reviewsList.length})</Text>
-            {provider.reviewsList.map((r, i) => (
-              <View key={r.name} style={[styles.reviewRow, i > 0 ? styles.borderTop : null]}>
-                <View style={styles.reviewHeader}>
-                  <View style={styles.reviewerAvatar}>
-                    <Text style={styles.reviewerAvatarText}>{r.name[0]}</Text>
-                  </View>
-                  <View style={styles.reviewerMeta}>
-                    <Text style={styles.reviewerName}>{r.name}</Text>
-                    <Text style={styles.reviewDate}>{r.date}</Text>
-                  </View>
-                  <View style={styles.reviewStars}>
-                    {[...Array(5)].map((_, idx) => (
-                      <Text key={idx} style={[styles.miniStar, { color: idx < r.rating ? '#F59E0B' : '#E5E7EB' }]}>★</Text>
-                    ))}
-                  </View>
-                </View>
-                <Text style={styles.reviewComment}>{r.comment}</Text>
+            <Text style={styles.sectionTitle}>🗺️ Location & Navigation</Text>
+            <View style={styles.mapStub}>
+              <View style={styles.mapStubGrid}>
+                <View style={styles.mapStubLine} />
+                <View style={styles.mapStubDot} />
               </View>
-            ))}
+              <View style={styles.mapDetailsOverlay}>
+                <Text style={styles.mapEngineText}>MapMyIndia Engine</Text>
+                <TouchableOpacity onPress={() => onNavigate(provider)} style={styles.viewMapBtn}>
+                  <Text style={styles.viewMapBtnText}>Start Turn-by-Turn GPS</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
-        )}
+
+          {/* Available checklist services */}
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Services Offered & Pricing</Text>
+            <View style={styles.servicesList}>
+              {provider.services.map((s) => (
+                <View key={s.name} style={styles.serviceItemRow}>
+                  <View style={styles.serviceItemInfo}>
+                    <Text style={styles.serviceItemDot}>•</Text>
+                    <Text style={styles.serviceItemName}>{s.name}</Text>
+                  </View>
+                  <Text style={styles.serviceItemPrice}>₹{s.price}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Reviews Section */}
+          {provider.reviewsList && provider.reviewsList.length > 0 && (
+            <View style={styles.sectionCard}>
+              <Text style={styles.sectionTitle}>User Reviews ({provider.reviewsList.length})</Text>
+              {provider.reviewsList.map((r, i) => (
+                <View key={r.name} style={[styles.reviewRow, i > 0 ? styles.borderTop : null]}>
+                  <View style={styles.reviewHeader}>
+                    <View style={styles.reviewerAvatar}>
+                      <Text style={styles.reviewerAvatarText}>{r.name[0]}</Text>
+                    </View>
+                    <View style={styles.reviewerMeta}>
+                      <Text style={styles.reviewerName}>{r.name}</Text>
+                      <Text style={styles.reviewDate}>{r.date}</Text>
+                    </View>
+                    <View style={styles.reviewStars}>
+                      {[...Array(5)].map((_, idx) => (
+                        <Text key={idx} style={[styles.miniStar, { color: idx < r.rating ? '#F59E0B' : '#E5E7EB' }]}>★</Text>
+                      ))}
+                    </View>
+                  </View>
+                  <Text style={styles.reviewComment}>{r.comment}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
       </ScrollView>
 
-      {/* ── Fixed Footer Booking Button ── */}
-      <View style={styles.bookingFooter}>
-        {provider.category === 'Garage' && localAvailability === 'Unavailable' ? (
-          <TouchableOpacity
-            onPress={() => setEnquiryModalOpen(true)}
-            style={[styles.bookBtn, { backgroundColor: '#EF4444' }]}
-            activeOpacity={0.88}
-          >
-            <Text style={styles.bookBtnText}>Enquire Now</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            onPress={() => setBookingVisible(true)}
-            style={[styles.bookBtn, { backgroundColor: theme.color }]}
-            activeOpacity={0.88}
-          >
-            <Text style={styles.bookBtnText}>Book Appointment</Text>
-          </TouchableOpacity>
-        )}
-      </View>
 
       {/* ── Booking Modal Flow ── */}
       <Modal
@@ -302,7 +287,7 @@ export default function ProviderDetailsScreen({ provider, category, vehicles, on
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalBody}>
-            
+
             {/* Header pull line */}
             <View style={styles.modalPullHandle} />
 
@@ -484,7 +469,7 @@ export default function ProviderDetailsScreen({ provider, category, vehicles, on
         <View style={styles.modalOverlay}>
           <View style={[styles.modalBody, { maxHeight: '80%' }]}>
             <View style={styles.modalPullHandle} />
-            
+
             <View style={styles.modalHeaderRow}>
               <View>
                 <Text style={styles.modalHeaderTitle}>Service Enquiry</Text>
@@ -494,11 +479,11 @@ export default function ProviderDetailsScreen({ provider, category, vehicles, on
                 <Text style={styles.modalCloseText}>✕</Text>
               </TouchableOpacity>
             </View>
-            
+
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalContentPadding}>
               <View style={styles.modalSection}>
                 <Text style={styles.modalSectionTitle}>YOUR NAME</Text>
-                <TextInput 
+                <TextInput
                   style={styles.notesInput}
                   value={enquiryName}
                   onChangeText={setEnquiryName}
@@ -508,7 +493,7 @@ export default function ProviderDetailsScreen({ provider, category, vehicles, on
 
               <View style={styles.modalSection}>
                 <Text style={styles.modalSectionTitle}>PHONE NUMBER</Text>
-                <TextInput 
+                <TextInput
                   style={styles.notesInput}
                   value={enquiryPhone}
                   onChangeText={setEnquiryPhone}
@@ -519,7 +504,7 @@ export default function ProviderDetailsScreen({ provider, category, vehicles, on
 
               <View style={styles.modalSection}>
                 <Text style={styles.modalSectionTitle}>VEHICLE MODEL</Text>
-                <TextInput 
+                <TextInput
                   style={styles.notesInput}
                   value={enquiryVehicle}
                   onChangeText={setEnquiryVehicle}
@@ -529,7 +514,7 @@ export default function ProviderDetailsScreen({ provider, category, vehicles, on
 
               <View style={styles.modalSection}>
                 <Text style={styles.modalSectionTitle}>ENQUIRY MESSAGE</Text>
-                <TextInput 
+                <TextInput
                   style={[styles.notesInput, { minHeight: 80 }]}
                   value={enquiryMessage}
                   onChangeText={setEnquiryMessage}
@@ -539,8 +524,8 @@ export default function ProviderDetailsScreen({ provider, category, vehicles, on
                 />
               </View>
 
-              <TouchableOpacity 
-                style={styles.modalSubmitBtn} 
+              <TouchableOpacity
+                style={styles.modalSubmitBtn}
                 onPress={handleSubmitEnquiry}
                 activeOpacity={0.88}
               >
@@ -578,16 +563,18 @@ const styles = StyleSheet.create({
   },
   headerFloatingRow: {
     position: 'absolute',
-    top: 50,
+    top: 54,
     left: 20,
     right: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    zIndex: 10,
+    elevation: 10,
   },
   floatingButton: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 21,
     backgroundColor: 'white',
     justifyContent: 'center',
     alignItems: 'center',

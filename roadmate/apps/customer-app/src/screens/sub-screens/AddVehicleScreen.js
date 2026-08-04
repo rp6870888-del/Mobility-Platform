@@ -1,19 +1,22 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // roadmate/apps/customer-app/src/screens/sub-screens/AddVehicleScreen.js
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  TextInput, 
-  ScrollView, 
-  ActivityIndicator, 
-  Dimensions, 
-  Image 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  ScrollView,
+  ActivityIndicator,
+  Dimensions,
+  Image
 } from 'react-native';
-import { 
-  ProgressStepper, 
-  BrandDropdown, 
+import {
+  ProgressStepper,
+  BrandDropdown,
   ImageUploader,
   VehicleReviewCard,
   VehicleInfoLoader
@@ -25,6 +28,7 @@ import { getVehicleCategory } from '../../utils/vehicleUtils';
 const { width } = Dimensions.get('window');
 
 export default function AddVehicleScreen({ vehicles = [], vehicle, initialStep = 1, onBack, onSave }) {
+  const insets = useSafeAreaInsets();
   const isEditMode = !!vehicle;
 
   // Step state
@@ -61,10 +65,10 @@ export default function AddVehicleScreen({ vehicles = [], vehicle, initialStep =
       setColor(vehicle.color || '');
       setYear(vehicle.year || '2022');
       setImages(vehicle.images || []);
-      
+
       const mappedCategory = getVehicleCategory(vehicle.type);
       setCategory(mappedCategory);
-      
+
       // Seed pre-existing VAHAN data if edit mode
       setVahanData({
         ownerName: vehicle.ownerName || 'Rushikesh Patil',
@@ -137,7 +141,7 @@ export default function AddVehicleScreen({ vehicles = [], vehicle, initialStep =
       setStep(2);
     } else if (step === 2) {
       if (!isStep2Valid()) return;
-      
+
       const vehicleData = {
         id: vehicle?.id,
         number,
@@ -204,10 +208,15 @@ export default function AddVehicleScreen({ vehicles = [], vehicle, initialStep =
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={[styles.headerRow, { height: 120 - insets.top, alignItems: 'center' }]}>
           <TouchableOpacity onPress={handlePrevStep} style={styles.backButton} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
+            <Ionicons name="arrow-back" style={styles.backArrow} />
           </TouchableOpacity>
           <View>
             <Text style={styles.headerTitle}>{isEditMode ? 'Edit Vehicle' : 'Add Vehicle'}</Text>
@@ -219,13 +228,13 @@ export default function AddVehicleScreen({ vehicles = [], vehicle, initialStep =
             </Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* Stepper display */}
       <ProgressStepper currentStep={step} />
 
       <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollPadding}>
-        
+
         {/* ── STEP 1: CATEGORY SELECTION ── */}
         {step === 1 && (
           <View style={styles.formCard}>
@@ -409,7 +418,7 @@ export default function AddVehicleScreen({ vehicles = [], vehicle, initialStep =
                 <Text style={styles.successEmoji}>✅</Text>
                 <Text style={styles.successHeading}>Retrieved Successfully</Text>
                 <Text style={styles.statusSub}>Vehicle Information Retrieved Successfully</Text>
-                
+
                 {vahanData && (
                   <View style={styles.vahanSummary}>
                     <Text style={styles.summaryOwner}>Owner: {vahanData.ownerName}</Text>
@@ -475,7 +484,7 @@ export default function AddVehicleScreen({ vehicles = [], vehicle, initialStep =
             />
 
             {/* Checkbox confirmation */}
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => setConfirmed(!confirmed)}
               style={styles.checkboxRow}
               activeOpacity={0.8}

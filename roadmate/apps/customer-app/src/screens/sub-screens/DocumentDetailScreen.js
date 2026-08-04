@@ -1,4 +1,9 @@
 import React, { useState } from 'react';
+<<<<<<< HEAD
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+=======
+>>>>>>> d191579ee26aa35bc7ee6591e6c1f77f8c2a59b2
 import {
   View,
   Text,
@@ -12,6 +17,7 @@ import {
   ActivityIndicator,
   TextInput
 } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBadge } from '../../components/DocumentComponents';
 
 const { width, height } = Dimensions.get('window');
@@ -55,6 +61,7 @@ export default function DocumentDetailScreen({
   onReplaceDocument,
   onBack
 }) {
+  const insets = useSafeAreaInsets();
   const cfg = docConfig[docType] || docConfig.puc;
   const docTitle = docNames[docType] || 'Document';
 
@@ -219,10 +226,15 @@ export default function DocumentDetailScreen({
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: cfg.color }]}>
-        <View style={styles.headerRow}>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={[styles.headerRow, { height: 120 - insets.top, alignItems: 'center' }]}>
           <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
+            <Ionicons name="arrow-back" size={24} color="white" />
           </TouchableOpacity>
           <View style={styles.docHeaderTitleRow}>
             <View style={styles.iconCircle}>
@@ -231,7 +243,7 @@ export default function DocumentDetailScreen({
             <Text style={styles.headerTitle}>{docTitle}</Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollPadding}>
 

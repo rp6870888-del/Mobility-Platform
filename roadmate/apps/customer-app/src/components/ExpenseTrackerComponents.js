@@ -99,25 +99,33 @@ export const ExpenseSummaryCard = React.memo(function ExpenseSummaryCard({ summa
         <Text style={styles.totalAmount}>{formatINR(summary.total)}</Text>
       </View>
 
-      {/* Period row */}
+      {/* Period row vertically stacked */}
       <View style={styles.periodRow}>
         <View style={styles.periodBox}>
-          <Text style={styles.periodLabel}>THIS MONTH</Text>
-          <Text style={styles.periodValue}>{formatINR(summary.thisMonth)}</Text>
+          <View style={styles.periodTextWrap}>
+            <Text style={styles.periodLabel}>THIS MONTH</Text>
+            <Text style={styles.periodValue}>{formatINR(summary.thisMonth)}</Text>
+          </View>
         </View>
-        <View style={[styles.periodBox, styles.periodBoxBorder]}>
-          <Text style={styles.periodLabel}>THIS YEAR</Text>
-          <Text style={styles.periodValue}>{formatINR(summary.thisYear)}</Text>
+        <View style={styles.periodBox}>
+          <View style={styles.periodTextWrap}>
+            <Text style={styles.periodLabel}>THIS YEAR</Text>
+            <Text style={styles.periodValue}>{formatINR(summary.thisYear)}</Text>
+          </View>
         </View>
       </View>
 
-      {/* Category metrics grid */}
+      {/* Category metrics vertical list */}
       <View style={styles.metricsGrid}>
         {metrics.slice(1).map(m => (
-          <View key={m.label} style={[styles.metricBox, { borderLeftColor: m.color }]}>
-            <Text style={styles.metricIcon}>{m.icon}</Text>
-            <Text style={styles.metricLabel}>{m.label}</Text>
-            <Text style={[styles.metricValue, { color: m.color }]}>{formatINR(m.value)}</Text>
+          <View key={m.label} style={styles.metricBox}>
+            <View style={[styles.metricIconWrap, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
+              <Text style={styles.metricIcon}>{m.icon}</Text>
+            </View>
+            <View style={styles.metricTextWrap}>
+              <Text style={styles.metricLabel}>{m.label}</Text>
+            </View>
+            <Text style={styles.metricValue}>{formatINR(m.value)}</Text>
           </View>
         ))}
       </View>
@@ -378,16 +386,18 @@ const styles = StyleSheet.create({
   totalBlock: { alignItems: 'center', marginBottom: 16 },
   totalLabel: { fontSize: 11, color: '#BFDBFE', fontWeight: '700', letterSpacing: 1 },
   totalAmount: { fontSize: 32, fontWeight: '900', color: '#FFFFFF', marginTop: 4 },
-  periodRow: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.15)', paddingTop: 14, marginBottom: 14 },
-  periodBox: { flex: 1, alignItems: 'center' },
-  periodBoxBorder: { borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.15)' },
-  periodLabel: { fontSize: 10, color: '#BFDBFE', fontWeight: '700', letterSpacing: 0.5 },
-  periodValue: { fontSize: 17, fontWeight: '800', color: '#FFFFFF', marginTop: 2 },
-  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  metricBox: { flex: 1, minWidth: (width - 80) / 2, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: 10, borderLeftWidth: 3 },
-  metricIcon: { fontSize: 18, marginBottom: 4 },
-  metricLabel: { fontSize: 9, color: '#BFDBFE', fontWeight: '700', letterSpacing: 0.5 },
-  metricValue: { fontSize: 14, fontWeight: '800', marginTop: 2 },
+  periodRow: { flexDirection: 'column', gap: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.15)', paddingTop: 14, marginBottom: 14 },
+  periodBox: { width: '100%', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  periodTextWrap: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%' },
+  periodLabel: { fontSize: 11, color: '#BFDBFE', fontWeight: '700', letterSpacing: 0.5 },
+  periodValue: { fontSize: 16, fontWeight: '800', color: '#FFFFFF' },
+  metricsGrid: { flexDirection: 'column', gap: 10, width: '100%' },
+  metricBox: { width: '100%', flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 16, padding: 14, gap: 12 },
+  metricIconWrap: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  metricTextWrap: { flex: 1 },
+  metricIcon: { fontSize: 18 },
+  metricLabel: { fontSize: 11, color: '#BFDBFE', fontWeight: '700', letterSpacing: 0.5 },
+  metricValue: { fontSize: 16, fontWeight: '800', color: '#FFFFFF' },
 
   // Category Filter Pills
   filterScroll: { marginBottom: 12 },

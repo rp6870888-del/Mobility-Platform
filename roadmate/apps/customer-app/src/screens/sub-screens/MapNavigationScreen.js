@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 
@@ -49,7 +50,7 @@ export default function MapNavigationScreen({ provider, onBack }) {
 
         {/* Floating Back Button Overlay */}
         <TouchableOpacity onPress={onBack} style={styles.floatingBackButton} activeOpacity={0.7}>
-          <Text style={styles.floatArrow}>←</Text>
+          <Ionicons name="arrow-back" style={styles.floatArrow} />
         </TouchableOpacity>
 
         {/* Map engine label overlay */}
@@ -83,7 +84,7 @@ export default function MapNavigationScreen({ provider, onBack }) {
             <Text style={[styles.statBoldText, { color: '#2563EB' }]}>{provider.distance}</Text>
             <Text style={styles.statLabel}>Distance</Text>
           </View>
-          
+
           <View style={[styles.statItem, { backgroundColor: '#F0FDF4' }]}>
             <Text style={styles.statEmoji}>🕒</Text>
             <Text style={[styles.statBoldText, { color: '#16A34A' }]}>{etaMinutes} min</Text>
