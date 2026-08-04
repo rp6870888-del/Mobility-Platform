@@ -1,5 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // roadmate/apps/customer-app/src/screens/sub-screens/VehicleTrackerScreen.js
 import React, { useState, useEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   View,
   Text,
@@ -55,12 +58,13 @@ export default function VehicleTrackerScreen({
   onOpenExpenseTracker,
   onOpenFuelTracker,
 }) {
+  const insets = useSafeAreaInsets();
   const [selectedFilter, setSelectedFilter] = useState('All Vehicles');
   const filteredVehicles = filterVehicles(vehicles, selectedFilter);
 
   const [selectedVehicleId, setSelectedVehicleId] = useState(vehicles[0]?.id || '');
-  const [loading, setLoading]     = useState(true);
-  const [summary, setSummary]     = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState(null);
 
   // Sync selected vehicle when filter changes
   useEffect(() => {
@@ -97,33 +101,51 @@ export default function VehicleTrackerScreen({
   const handleHubModulePress = (id) => {
     switch (id) {
       case 'valuation': onOpenVehicleValuation && onOpenVehicleValuation(selectedVehicleId); break;
-      case 'expenses':  onOpenExpenseTracker && onOpenExpenseTracker(selectedVehicleId); break;
-      case 'fuel':      onOpenFuelTracker && onOpenFuelTracker(selectedVehicleId); break;
+      case 'expenses': onOpenExpenseTracker && onOpenExpenseTracker(selectedVehicleId); break;
+      case 'fuel': onOpenFuelTracker && onOpenFuelTracker(selectedVehicleId); break;
     }
   };
 
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top }]}
+      >
+        {/* Inner row — vertically centred within the usable content area */}
+        <View style={[styles.headerRow, { height: 120 - insets.top }]}>
+
+          {/* ── LEFT: back button + title block ── */}
           <View style={styles.headerLeft}>
             <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
-              <Text style={styles.backArrow}>←</Text>
+              <Ionicons name="arrow-back" style={styles.backArrow} />
             </TouchableOpacity>
-            <View>
-              <Text style={styles.headerTitle}>Vehicle Tracker</Text>
-              <Text style={styles.headerSub}>Track, analyse & manage your vehicles</Text>
+
+            <View style={styles.headerTitleBlock}>
+              <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
+                Vehicle Tracker
+              </Text>
+              <Text style={styles.headerSub} numberOfLines={1}>
+                Track, analyse {'&'} manage your vehicles
+              </Text>
             </View>
           </View>
-          <VehicleFilterDropdown
-            selectedOption={selectedFilter}
-            onSelectOption={setSelectedFilter}
-            vehicles={vehicles}
-            darkTheme={false}
-          />
+
+          {/* ── RIGHT: filter dropdown — fixed-width, never squeezes the title ── */}
+          <View style={styles.headerRight}>
+            <VehicleFilterDropdown
+              selectedOption={selectedFilter}
+              onSelectOption={setSelectedFilter}
+              vehicles={vehicles}
+              darkTheme={true}
+            />
+          </View>
+
         </View>
-      </View>
+      </LinearGradient>
 
       {/* Horizontal vehicle switcher */}
       {vehicles.length > 0 && (
@@ -221,18 +243,60 @@ const styles = StyleSheet.create({
   // Header
   header: {
     backgroundColor: '#2563EB',
-    paddingTop: 54,
-    paddingBottom: 20,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    paddingHorizontal: 20,
+    // height and paddingTop are applied inline (120px + insets.top)
   },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 16, flex: 1 },
-  backBtn: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.18)', justifyContent: 'center', alignItems: 'center' },
+  // Full-height inner row — flex row, vertically centred, horizontal padding
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingBottom: 4,
+  },
+  // Left section: back button + title block — takes all remaining space
+  headerLeft: {
+    flex: 1,
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginRight: 12,
+  },
+  // Title + subtitle stacked column — shrinks before the dropdown does
+  headerTitleBlock: {
+    flex: 1,
+    flexShrink: 1,
+    justifyContent: 'center',
+  },
+  // Right section: dropdown — fixed natural width, never grows
+  headerRight: {
+    flexShrink: 0,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexShrink: 0,
+  },
   backArrow: { color: 'white', fontSize: 18, fontWeight: 'bold' },
-  headerTitle: { color: 'white', fontSize: 18, fontWeight: '800' },
-  headerSub: { color: 'rgba(255,255,255,0.7)', fontSize: 11, fontWeight: '600', marginTop: 2 },
+  headerTitle: {
+    color: 'white',
+    fontSize: 17,
+    fontWeight: '800',
+    letterSpacing: 0.2,
+  },
+  headerSub: {
+    color: 'rgba(219, 234, 254, 0.85)',
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 3,
+    letterSpacing: 0.1,
+  },
 
   // Vehicle switcher
   switcherContainer: { backgroundColor: 'white', paddingVertical: 12, borderBottomWidth: 1, borderColor: '#EFF2F5' },
@@ -270,7 +334,9 @@ const styles = StyleSheet.create({
   // Hub grid
   hubGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 24 },
   hubCard: {
-    width: (width - 52) / 2,
+    flexBasis: '48%',
+    flexShrink: 1,
+    flexGrow: 0,
     borderRadius: 18,
     borderWidth: 1.5,
     padding: 16,

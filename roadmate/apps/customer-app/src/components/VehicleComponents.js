@@ -1729,11 +1729,25 @@ export function VehicleFilterDropdown({ selectedOption, onSelectOption, vehicles
         onPress={() => setOpen(prev => !prev)}
         activeOpacity={0.75}
       >
+        <Text 
+          style={[
+            filterDropdownStyles.triggerText, 
+            darkTheme ? filterDropdownStyles.triggerTextDark : filterDropdownStyles.triggerTextLight
+          ]}
+          numberOfLines={1}
+          ellipsizeMode="tail"
+        >
+          {activeId}
+        </Text>
         <Text style={[
+<<<<<<< HEAD
+          filterDropdownStyles.triggerArrow,
+=======
           filterDropdownStyles.triggerText,
+>>>>>>> d191579ee26aa35bc7ee6591e6c1f77f8c2a59b2
           darkTheme ? filterDropdownStyles.triggerTextDark : filterDropdownStyles.triggerTextLight
         ]}>
-          {activeId} ▼
+          ▼
         </Text>
       </TouchableOpacity>
 
@@ -1782,27 +1796,38 @@ const filterDropdownStyles = StyleSheet.create({
   wrapper: {
     position: 'relative',
     zIndex: 100,
+    flexShrink: 1,
+    maxWidth: 160,
   },
   trigger: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    minWidth: 110,
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    minHeight: 44,
+    maxWidth: 160,
+    gap: 6,
   },
   triggerLight: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E2E8F0',
   },
   triggerDark: {
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.28)',
   },
   triggerText: {
+    flexShrink: 1,
     fontSize: 12,
     fontWeight: '700',
+  },
+  triggerArrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    marginLeft: 2,
   },
   triggerTextLight: {
     color: '#1E293B',

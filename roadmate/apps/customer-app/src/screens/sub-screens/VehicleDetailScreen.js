@@ -1,11 +1,14 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Dimensions } from 'react-native';
-import { 
-  VehicleImageCarousel, 
-  VehicleOverviewCard, 
-  VehicleStatusCard, 
-  VehicleSection, 
-  VehicleDetailRow, 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  VehicleImageCarousel,
+  VehicleOverviewCard,
+  VehicleStatusCard,
+  VehicleSection,
+  VehicleDetailRow,
   VehicleQuickActionCard,
   VehicleSpecificationCard,
   VehicleDocumentCard
@@ -43,20 +46,21 @@ const mockRecentActivity = {
   }
 };
 
-export default function VehicleDetailScreen({ 
-  vehicleId, 
-  vehicles = [], 
+export default function VehicleDetailScreen({
+  vehicleId,
+  vehicles = [],
   documents = [],
-  onBack, 
-  onEdit, 
-  onDelete, 
-  onOpenDoc, 
+  onBack,
+  onEdit,
+  onDelete,
+  onOpenDoc,
   onOpenVehicleValuation,
   onOpenChallan,
   onOpenExpenseTracker,
   onOpenFuelTracker,
   initialSection = 'info'
 }) {
+  const insets = useSafeAreaInsets();
   console.log('DEBUG COMPONENT IMPORTS:', {
     VehicleImageCarousel: !!VehicleImageCarousel,
     VehicleOverviewCard: !!VehicleOverviewCard,
@@ -159,12 +163,19 @@ export default function VehicleDetailScreen({
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
-          <Text style={styles.backArrow}>←</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{enrichedVehicle.name}</Text>
-      </View>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 0, backgroundColor: 'transparent' }]}
+      >
+        <View style={{ height: 120 - insets.top, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 14, width: '100%' }}>
+          <TouchableOpacity onPress={onBack} style={[styles.backBtn, { backgroundColor: 'rgba(255, 255, 255, 0.16)' }]} activeOpacity={0.7}>
+            <Ionicons name="arrow-back" style={[styles.backArrow, { color: 'white' }]} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: 'white' }]}>{enrichedVehicle.name}</Text>
+        </View>
+      </LinearGradient>
 
       <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollPadding}>
         {/* Images Carousel */}

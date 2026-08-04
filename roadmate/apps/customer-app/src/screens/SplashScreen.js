@@ -9,10 +9,10 @@ export default function SplashScreen({ navigation }) {
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const textOpacity = useRef(new Animated.Value(0)).current;
   const textTranslateY = useRef(new Animated.Value(15)).current;
-  
+
   const roadDashesX = useRef(new Animated.Value(0)).current;
   const carX = useRef(new Animated.Value(-60)).current;
-  
+
   const dot1Scale = useRef(new Animated.Value(0.8)).current;
   const dot1Opacity = useRef(new Animated.Value(0.25)).current;
   const dot2Scale = useRef(new Animated.Value(0.8)).current;
@@ -117,11 +117,11 @@ export default function SplashScreen({ navigation }) {
             <View style={styles.routeCircleInner} />
           </View>
         </View>
-        
+
         <Animated.Text style={[styles.title, { opacity: textOpacity, transform: [{ translateY: textTranslateY }] }]}>
           RoadMate
         </Animated.Text>
-        
+
         <Animated.Text style={[styles.subtitle, { opacity: textOpacity, transform: [{ translateY: textTranslateY }] }]}>
           Your Smart Mobility Companion
         </Animated.Text>

@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  ScrollView, 
-  Modal, 
-  TextInput, 
-  Alert, 
-  Dimensions, 
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Modal,
+  TextInput,
+  Alert,
+  Dimensions,
   Image,
   Linking
 import {
@@ -237,7 +237,7 @@ export default function PersonalizedScreen({
           </View>
 
           <View style={styles.statsRow}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.statBox}
               onPress={() => onNavigateHome && onNavigateHome({ scrollToSection: 'myVehicles' })}
               activeOpacity={0.7}
@@ -247,7 +247,7 @@ export default function PersonalizedScreen({
               <Text style={styles.statNumber}>{vehicles.length}</Text>
               <Text style={styles.statLabel}>Total Vehicles</Text>
             </TouchableOpacity>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.statBox, styles.borderLeft]}
               onPress={() => onNavigateHome && onNavigateHome({ scrollToSection: 'myVehicles' })}
               activeOpacity={0.7}
@@ -856,8 +856,8 @@ export default function PersonalizedScreen({
               <Text style={{ fontSize: 13, color: '#16A34A', fontWeight: '800' }}>Chat →</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
-              onPress={() => setContactModal(false)} 
+            <TouchableOpacity
+              onPress={() => setContactModal(false)}
               style={styles.permissionsDoneBtn}
               activeOpacity={0.7}
             >

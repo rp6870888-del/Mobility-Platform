@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, Image, Modal, Alert } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, Image, Modal, Alert, Animated } from 'react-native';
+import { Bell } from 'lucide-react-native';
 import { getRemainingDays, getVehicleAlert } from '../../utils/expiryUtils';
 import { VehicleFilterDropdown } from '../../components/VehicleComponents';
 import { getFuelBadgeColor, filterVehicles } from '../../utils/vehicleUtils';
 import { getChallanSummary } from '../../services/challanService';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 
@@ -79,12 +81,18 @@ export default function DashboardTab({
   onOpenVehicleInsights,
   onOpenExpenseTracker,
   onOpenFuelTracker,
-  onOpenChallan
+  onOpenChallan,
+  pageScrollRef
 }) {
   const [notifBoxOpen, setNotifBoxOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('All Vehicles');
 
   const [challanStats, setChallanStats] = useState({ pendingCount: 0, totalFine: 0, recentList: [] });
+
+  const insets = useSafeAreaInsets();
+  const scrollY = useRef(new Animated.Value(0)).current;
+
+  const HEADER_MAX_HEIGHT = 120;
 
   useEffect(() => {
     let active = true;
@@ -194,27 +202,38 @@ export default function DashboardTab({
   return (
     <View style={styles.container}>
       {/* ── HEADER ── */}
-      <View style={styles.header}>
-        {/* Decorative background vectors */}
-        <View style={styles.circleOrnament1} />
-        <View style={styles.circleOrnament2} />
+      <View style={[
+        styles.header,
+        {
+          height: HEADER_MAX_HEIGHT,
+          paddingTop: insets.top,
+        }
+      ]}>
+        <View style={[styles.headerContent, { height: HEADER_MAX_HEIGHT - insets.top }]}>
+          {/* Left section: Hamburger Menu */}
+          <View style={styles.headerLeft}>
+            <TouchableOpacity onPress={onOpenDrawer} style={styles.iconButton} activeOpacity={0.7}>
+              <Text style={styles.iconEmoji}>☰</Text>
+            </TouchableOpacity>
+          </View>
 
-        {/* Top actions bar */}
-        <View style={styles.headerTopRow}>
-          {/* Hamburger Menu (top-left) */}
-          <TouchableOpacity onPress={onOpenDrawer} style={styles.iconButton} activeOpacity={0.7}>
-            <Text style={styles.iconEmoji}>☰</Text>
-          </TouchableOpacity>
+          {/* Middle section: Greeting and Location stacked */}
+          <View style={styles.headerMiddle}>
+            <View style={styles.greetingLeft}>
+              <Text style={styles.welcomeText}>Hello 👋 </Text>
+              <Text style={styles.profileName}>Rushikesh</Text>
+            </View>
+            <View style={styles.locationRow}>
+              <Text style={styles.locationPin}>📍</Text>
+              <Text style={styles.locationText}>Jalgaon, Maharashtra</Text>
+            </View>
+          </View>
 
-          {/* Right actions (Bell + Profile Avatar) */}
-          <View style={styles.headerRightActions}>
+          {/* Right section: Bell + Avatar */}
+          <View style={styles.headerRight}>
             {/* Bell Notification */}
             <TouchableOpacity onPress={() => setNotifBoxOpen(true)} style={styles.iconButton} activeOpacity={0.7}>
-              <Image
-                source={require('../../../assets/notification_icon.png')}
-                style={styles.notifIconImage}
-                resizeMode="contain"
-              />
+              <Bell size={18} color="white" />
               {notifications.filter(n => n.status === 'Unread').length > 0 && (
                 <View style={styles.notifBadge}>
                   <Text style={styles.notifBadgeText}>
@@ -232,354 +251,357 @@ export default function DashboardTab({
             </TouchableOpacity>
           </View>
         </View>
-
-        {/* Greeting Section */}
-        <View style={styles.headerGreetingSection}>
-          <Text style={styles.welcomeText}>Hello 👋</Text>
-          <Text style={styles.profileName}>Rushikesh</Text>
-          <View style={styles.locationRow}>
-            <Text style={styles.locationPin}>📍</Text>
-            <Text style={styles.locationText}>Jalgaon, Maharashtra</Text>
-          </View>
-        </View>
       </View>
 
-      <View style={styles.dashboardContent}>
-        <View style={styles.healthBanner}>
-          <View style={[styles.healthDot, { backgroundColor: backendStatus === 'Connected' ? '#22C55E' : '#EF4444' }]} />
-          <Text style={styles.healthText}>Backend: {backendStatus}</Text>
-        </View>
-
-        {/* ── 1. MY VEHICLES SECTION ── */}
-        <View style={[styles.sectionHeader, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }]}>
-          <Text style={styles.sectionTitle}>My Vehicles</Text>
-          <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} vehicles={vehicles} darkTheme={false} />
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.vehiclesScroll}
-        >
-          {filteredVehicles.length === 0 ? (
-            <View style={styles.emptyVehiclesBox}>
-              <Text style={styles.emptyVehiclesText}>
-                {selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler'
-                  ? 'No two-wheelers added yet.'
-                  : selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler'
-                  ? 'No four-wheelers added yet.'
-                  : 'No vehicles added yet.'}
-              </Text>
-            </View>
-          ) : (
-            filteredVehicles.map((v) => {
-              const vehicleImage = v.images && v.images.length > 0
-                ? { uri: v.images[0] }
-                : v.image
-                  ? (typeof v.image === 'string' ? { uri: v.image } : v.image)
-                  : require('../../../assets/vehicle_placeholder.png');
-
-              const vehicleAlert = getVehicleAlert(v.id, documents);
-              const fuelColors = getFuelBadgeColor(v.fuel);
-
-              return (
-                <TouchableOpacity
-                  key={v.id}
-                  style={styles.vehicleCard}
-                  onPress={() => onOpenVehicleInsights && onOpenVehicleInsights(v.id)}
-                  activeOpacity={0.9}
-                >
-                  <View style={styles.vehicleGraphicBox}>
-                    <Image
-                      source={vehicleImage}
-                      style={styles.vehicleCoverImage}
-                      resizeMode="cover"
-                    />
-                    <View style={[styles.cardFuelBadge, { backgroundColor: fuelColors.bg, borderColor: fuelColors.border }]}>
-                      <Text style={[styles.cardFuelBadgeText, { color: fuelColors.text }]}>{v.fuel}</Text>
-                    </View>
-                  </View>
-
-                  <Text style={styles.vehicleName}>{v.name}</Text>
-                  <Text style={styles.vehicleNumber}>{v.number}</Text>
-
-                  <View style={styles.tagsContainer}>
-                    <View style={[styles.tag, { backgroundColor: '#F0FDF4' }]}>
-                      <Text style={[styles.tagText, { color: '#16A34A' }]}>● Active</Text>
-                    </View>
-                    <View style={[styles.tag, { backgroundColor: '#EFF6FF' }]}>
-                      <Text style={[styles.tagText, { color: '#2563EB' }]}>{v.fuel}</Text>
-                    </View>
-                  </View>
-
-                  {vehicleAlert && (
-                    <TouchableOpacity
-                      onPress={() => {
-                        const vehicleDocs = documents.filter(d => d.vehicleId === v.id);
-                        const alertDocs = vehicleDocs
-                          .map(doc => ({ doc, days: getRemainingDays(doc.expiry) }))
-                          .filter(item => item.days <= 30)
-                          .sort((a, b) => a.days - b.days);
-
-                        if (alertDocs.length > 0) {
-                          onOpenDoc(alertDocs[0].doc.key, v.id);
-                        }
-                      }}
-                      style={[
-                        styles.vehicleAlertBadge,
-                        {
-                          backgroundColor: vehicleAlert.bg,
-                          borderColor: vehicleAlert.border
-                        }
-                      ]}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={[styles.vehicleAlertBadgeText, { color: vehicleAlert.color }]}>
-                        {vehicleAlert.text}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </TouchableOpacity>
-              );
-            })
-          )}
-
-          <TouchableOpacity
-            onPress={onAddVehicle}
-            style={styles.addVehicleCard}
-            activeOpacity={0.8}
-          >
-            <View style={styles.plusCircle}>
-              <Text style={styles.plusSign}>+</Text>
-            </View>
-            <Text style={styles.addVehicleLabel}>Add{'\n'}Vehicle</Text>
-          </TouchableOpacity>
-        </ScrollView>
-
-        {/* ── 2. SERVICES SECTION ── */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Services</Text>
-          <TouchableOpacity onPress={() => onOpenServices()} activeOpacity={0.6}>
-            <Text style={styles.viewAllLink}>View All ❯</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.servicesGrid}>
-          {services.map((s) => (
-            <TouchableOpacity
-              key={s.label}
-              onPress={() => onOpenServices(s.label)}
-              style={styles.serviceButtonCard}
-              activeOpacity={0.85}
-            >
-              <View style={styles.serviceImageContainer}>
-                <Image
-                  source={serviceImages[s.imageKey] || serviceImages.placeholder}
-                  style={styles.serviceImage}
-                  resizeMode="cover"
-                />
-                <View style={[styles.serviceBadge, { backgroundColor: serviceBadges[s.label].bg }]}>
-                  <Text style={[styles.serviceBadgeText, { color: serviceBadges[s.label].color }]}>
-                    {serviceBadges[s.label].text}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.serviceInfo}>
-                <Text style={styles.serviceLabel}>{s.label}</Text>
-                <Text style={[styles.serviceCount, { color: s.color }]}>{s.count} Near You</Text>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* ── 3. VEHICLE TRACKER SECTION ── */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Vehicle Tracker</Text>
-        </View>
-
-        <TouchableOpacity
-          style={styles.valuationQuickCard}
-          onPress={() => onCheckValuation(vehicles[0]?.id || '1')}
-          activeOpacity={0.9}
-        >
-          <View style={styles.valuationQuickRow}>
-            <View style={styles.valuationIconCircle}>
-              <Text style={styles.valuationIcon}>📈</Text>
-            </View>
-            <View style={styles.valuationQuickContent}>
-              <Text style={styles.valuationQuickTitle}>Vehicle Value</Text>
-              <Text style={styles.valuationQuickDesc}>Estimate your vehicle's current resale market value.</Text>
-            </View>
-            <TouchableOpacity
-              style={styles.valuationQuickBtn}
-              onPress={() => onCheckValuation(vehicles[0]?.id || '1')}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.valuationQuickBtnText}>Check Value</Text>
-            </TouchableOpacity>
+      <Animated.ScrollView
+        ref={pageScrollRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingTop: HEADER_MAX_HEIGHT,
+          paddingBottom: 100,
+        }}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: true }
+        )}
+        scrollEventThrottle={16}
+      >
+        <View style={styles.dashboardContent}>
+          <View style={styles.healthBanner}>
+            <View style={[styles.healthDot, { backgroundColor: backendStatus === 'Connected' ? '#22C55E' : '#EF4444' }]} />
+            <Text style={styles.healthText}>Backend: {backendStatus}</Text>
           </View>
-        </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.valuationQuickCard, { marginTop: 12 }]}
-          onPress={() => onOpenExpenseTracker && onOpenExpenseTracker(vehicles[0]?.id || '1')}
-          activeOpacity={0.9}
-        >
-          <View style={styles.valuationQuickRow}>
-            <View style={[styles.valuationIconCircle, { backgroundColor: '#ECFDF5' }]}>
-              <Text style={styles.valuationIcon}>💰</Text>
-            </View>
-            <View style={styles.valuationQuickContent}>
-              <Text style={styles.valuationQuickTitle}>Expense Tracker</Text>
-              <Text style={styles.valuationQuickDesc}>Track all vehicle expenses, fuel, tolls, and maintenance costs.</Text>
-            </View>
-            <TouchableOpacity
-              style={[styles.valuationQuickBtn, { backgroundColor: '#10B981' }]}
-              onPress={() => onOpenExpenseTracker && onOpenExpenseTracker(vehicles[0]?.id || '1')}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.valuationQuickBtnText}>Open Tracker</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.valuationQuickCard, { marginTop: 12 }]}
-          onPress={() => onOpenFuelTracker && onOpenFuelTracker(vehicles[0]?.id || '1')}
-          activeOpacity={0.9}
-        >
-          <View style={styles.valuationQuickRow}>
-            <View style={[styles.valuationIconCircle, { backgroundColor: '#FEF3C7' }]}>
-              <Text style={styles.valuationIcon}>⛽</Text>
-            </View>
-            <View style={styles.valuationQuickContent}>
-              <Text style={styles.valuationQuickTitle}>Fuel & Mileage Tracker</Text>
-              <Text style={styles.valuationQuickDesc}>Monitor mileage efficiency, fuel price history, and logs.</Text>
-            </View>
-            <TouchableOpacity
-              style={[styles.valuationQuickBtn, { backgroundColor: '#F59E0B' }]}
-              onPress={() => onOpenFuelTracker && onOpenFuelTracker(vehicles[0]?.id || '1')}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.valuationQuickBtnText}>Track Fuel</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-
-        {/* ── 4. TRAFFIC CHALLANS SECTION ── */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Traffic Challans</Text>
-          <TouchableOpacity onPress={() => onOpenChallan && onOpenChallan(null)} activeOpacity={0.6}>
-            <Text style={styles.viewAllLink}>View All ❯</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.challanOverviewCard}>
-          <View style={styles.challanStatsRow}>
-            <View style={styles.challanStatItem}>
-              <Text style={styles.challanStatValue}>{challanStats.pendingCount}</Text>
-              <Text style={styles.challanStatLabel}>Pending Violations</Text>
-            </View>
-            <View style={[styles.challanStatItem, styles.borderLeft]}>
-              <Text style={[styles.challanStatValue, { color: challanStats.totalFine > 0 ? '#EF4444' : '#10B981' }]}>
-                ₹{challanStats.totalFine}
-              </Text>
-              <Text style={styles.challanStatLabel}>Total Fine</Text>
+          {/* ── 1. MY VEHICLES SECTION ── */}
+          <View style={[styles.sectionHeader, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }]}>
+            <Text style={[styles.sectionTitle, { flex: 1, flexShrink: 1, marginRight: 12 }]} numberOfLines={1} ellipsizeMode="tail">My Vehicles</Text>
+            <View style={{ flexShrink: 1, maxWidth: 160, alignItems: 'flex-end', justifyContent: 'center' }}>
+              <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} vehicles={vehicles} darkTheme={false} />
             </View>
           </View>
 
-          {challanStats.totalFine > 0 ? (
-            <TouchableOpacity
-              style={styles.payChallanBtn}
-              onPress={() => onOpenChallan && onOpenChallan(null)}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.payChallanBtnText}>⚠️ Pay Pending Penalties Now</Text>
-            </TouchableOpacity>
-          ) : (
-            <View style={styles.noChallansBadge}>
-              <Text style={styles.noChallansBadgeText}>✅ No pending violations found</Text>
-            </View>
-          )}
-        </View>
-
-        {challanStats.recentList.length > 0 && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.challanScrollList}
+            contentContainerStyle={styles.vehiclesScroll}
           >
-            {challanStats.recentList.map((item) => (
+            {filteredVehicles.length === 0 ? (
+              <View style={styles.emptyVehiclesBox}>
+                <Text style={styles.emptyVehiclesText}>
+                  {selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler'
+                    ? 'No two-wheelers added yet.'
+                    : selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler'
+                      ? 'No four-wheelers added yet.'
+                      : 'No vehicles added yet.'}
+                </Text>
+              </View>
+            ) : (
+              filteredVehicles.map((v) => {
+                const vehicleImage = v.images && v.images.length > 0
+                  ? { uri: v.images[0] }
+                  : v.image
+                    ? (typeof v.image === 'string' ? { uri: v.image } : v.image)
+                    : require('../../../assets/vehicle_placeholder.png');
+
+                const vehicleAlert = getVehicleAlert(v.id, documents);
+                const fuelColors = getFuelBadgeColor(v.fuel);
+
+                return (
+                  <TouchableOpacity
+                    key={v.id}
+                    style={styles.vehicleCard}
+                    onPress={() => onOpenVehicleInsights && onOpenVehicleInsights(v.id)}
+                    activeOpacity={0.9}
+                  >
+                    <View style={styles.vehicleGraphicBox}>
+                      <Image
+                        source={vehicleImage}
+                        style={styles.vehicleCoverImage}
+                        resizeMode="cover"
+                      />
+                      <View style={[styles.cardFuelBadge, { backgroundColor: fuelColors.bg, borderColor: fuelColors.border }]}>
+                        <Text style={[styles.cardFuelBadgeText, { color: fuelColors.text }]}>{v.fuel}</Text>
+                      </View>
+                    </View>
+
+                    <Text style={styles.vehicleName}>{v.name}</Text>
+                    <Text style={styles.vehicleNumber}>{v.number}</Text>
+
+                    <View style={styles.tagsContainer}>
+                      <View style={[styles.tag, { backgroundColor: '#EFF6FF' }]}>
+                        <Text style={[styles.tagText, { color: '#2563EB' }]}>{v.fuel}</Text>
+                      </View>
+                    </View>
+
+                    {vehicleAlert && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          const vehicleDocs = documents.filter(d => d.vehicleId === v.id);
+                          const alertDocs = vehicleDocs
+                            .map(doc => ({ doc, days: getRemainingDays(doc.expiry) }))
+                            .filter(item => item.days <= 30)
+                            .sort((a, b) => a.days - b.days);
+
+                          if (alertDocs.length > 0) {
+                            onOpenDoc(alertDocs[0].doc.key, v.id);
+                          }
+                        }}
+                        style={[
+                          styles.vehicleAlertBadge,
+                          {
+                            backgroundColor: vehicleAlert.bg,
+                            borderColor: vehicleAlert.border
+                          }
+                        ]}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={[styles.vehicleAlertBadgeText, { color: vehicleAlert.color }]}>
+                          {vehicleAlert.text}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </TouchableOpacity>
+                );
+              })
+            )}
+
+            <TouchableOpacity
+              onPress={onAddVehicle}
+              style={styles.addVehicleCard}
+              activeOpacity={0.8}
+            >
+              <View style={styles.plusCircle}>
+                <Text style={styles.plusSign}>+</Text>
+              </View>
+              <Text style={styles.addVehicleLabel}>Add{'\n'}Vehicle</Text>
+            </TouchableOpacity>
+          </ScrollView>
+
+          {/* ── 2. SERVICES SECTION ── */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Services</Text>
+            <TouchableOpacity onPress={() => onOpenServices()} activeOpacity={0.6}>
+              <Text style={styles.viewAllLink}>View All ❯</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.servicesGrid}>
+            {services.map((s) => (
               <TouchableOpacity
-                key={item.id}
-                style={styles.homeChallanCardItem}
-                onPress={() => onOpenChallan && onOpenChallan(item.vehicleId)}
+                key={s.label}
+                onPress={() => onOpenServices(s.label)}
+                style={styles.serviceButtonCard}
                 activeOpacity={0.85}
               >
-                <View style={styles.homeChallanTop}>
-                  <Text style={styles.homeChallanViolation}>{item.violation}</Text>
-                  <Text style={styles.homeChallanAmount}>₹{item.amount}</Text>
-                </View>
-                <Text style={styles.homeChallanLoc} numberOfLines={1}>{item.location}</Text>
-                <View style={styles.homeChallanFooter}>
-                  <View style={styles.homeChallanBadge}>
-                    <Text style={styles.homeChallanBadgeText}>{item.vehicleNumber}</Text>
+                <View style={styles.serviceImageContainer}>
+                  <Image
+                    source={serviceImages[s.imageKey] || serviceImages.placeholder}
+                    style={styles.serviceImage}
+                    resizeMode="cover"
+                  />
+                  <View style={[styles.serviceBadge, { backgroundColor: serviceBadges[s.label].bg }]}>
+                    <Text style={[styles.serviceBadgeText, { color: serviceBadges[s.label].color }]}>
+                      {serviceBadges[s.label].text}
+                    </Text>
                   </View>
-                  <Text style={styles.homeChallanDate}>{item.date}</Text>
+                </View>
+                <View style={styles.serviceInfo}>
+                  <Text style={styles.serviceLabel}>{s.label}</Text>
+                  <Text style={[styles.serviceCount, { color: s.color }]}>{s.count} Near You</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* ── 3. VEHICLE TRACKER SECTION ── */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Vehicle Tracker</Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.valuationQuickCard}
+            onPress={() => onCheckValuation(vehicles[0]?.id || '1')}
+            activeOpacity={0.9}
+          >
+            <View style={styles.valuationQuickRow}>
+              <View style={styles.valuationIconCircle}>
+                <Text style={styles.valuationIcon}>📈</Text>
+              </View>
+              <View style={styles.valuationQuickContent}>
+                <Text style={styles.valuationQuickTitle}>Vehicle Value</Text>
+                <Text style={styles.valuationQuickDesc}>Estimate your vehicle's current resale market value.</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.valuationQuickBtn}
+                onPress={() => onCheckValuation(vehicles[0]?.id || '1')}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.valuationQuickBtnText}>Check Value</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.valuationQuickCard, { marginTop: 12 }]}
+            onPress={() => onOpenExpenseTracker && onOpenExpenseTracker(vehicles[0]?.id || '1')}
+            activeOpacity={0.9}
+          >
+            <View style={styles.valuationQuickRow}>
+              <View style={[styles.valuationIconCircle, { backgroundColor: '#ECFDF5' }]}>
+                <Text style={styles.valuationIcon}>💰</Text>
+              </View>
+              <View style={styles.valuationQuickContent}>
+                <Text style={styles.valuationQuickTitle}>Expense Tracker</Text>
+                <Text style={styles.valuationQuickDesc}>Track all vehicle expenses, fuel, tolls, and maintenance costs.</Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.valuationQuickBtn, { backgroundColor: '#10B981' }]}
+                onPress={() => onOpenExpenseTracker && onOpenExpenseTracker(vehicles[0]?.id || '1')}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.valuationQuickBtnText}>Open Tracker</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.valuationQuickCard, { marginTop: 12 }]}
+            onPress={() => onOpenFuelTracker && onOpenFuelTracker(vehicles[0]?.id || '1')}
+            activeOpacity={0.9}
+          >
+            <View style={styles.valuationQuickRow}>
+              <View style={[styles.valuationIconCircle, { backgroundColor: '#FEF3C7' }]}>
+                <Text style={styles.valuationIcon}>⛽</Text>
+              </View>
+              <View style={styles.valuationQuickContent}>
+                <Text style={styles.valuationQuickTitle}>Fuel & Mileage Tracker</Text>
+                <Text style={styles.valuationQuickDesc}>Monitor mileage efficiency, fuel price history, and logs.</Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.valuationQuickBtn, { backgroundColor: '#F59E0B' }]}
+                onPress={() => onOpenFuelTracker && onOpenFuelTracker(vehicles[0]?.id || '1')}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.valuationQuickBtnText}>Track Fuel</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+
+          {/* ── 4. TRAFFIC CHALLANS SECTION ── */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Traffic Challans</Text>
+            <TouchableOpacity onPress={() => onOpenChallan && onOpenChallan(null)} activeOpacity={0.6}>
+              <Text style={styles.viewAllLink}>View All ❯</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.challanOverviewCard}>
+            <View style={styles.challanStatsRow}>
+              <View style={styles.challanStatItem}>
+                <Text style={styles.challanStatValue}>{challanStats.pendingCount}</Text>
+                <Text style={styles.challanStatLabel}>Pending Violations</Text>
+              </View>
+              <View style={[styles.challanStatItem, styles.borderLeft]}>
+                <Text style={[styles.challanStatValue, { color: challanStats.totalFine > 0 ? '#EF4444' : '#10B981' }]}>
+                  ₹{challanStats.totalFine}
+                </Text>
+                <Text style={styles.challanStatLabel}>Total Fine</Text>
+              </View>
+            </View>
+
+            {challanStats.totalFine > 0 ? (
+              <TouchableOpacity
+                style={styles.payChallanBtn}
+                onPress={() => onOpenChallan && onOpenChallan(null)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.payChallanBtnText}>⚠️ Pay Pending Penalties Now</Text>
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.noChallansBadge}>
+                <Text style={styles.noChallansBadgeText}>✅ No pending violations found</Text>
+              </View>
+            )}
+          </View>
+
+          {challanStats.recentList.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.challanScrollList}
+            >
+              {challanStats.recentList.map((item) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={styles.homeChallanCardItem}
+                  onPress={() => onOpenChallan && onOpenChallan(item.vehicleId)}
+                  activeOpacity={0.85}
+                >
+                  <View style={styles.homeChallanTop}>
+                    <Text style={styles.homeChallanViolation}>{item.violation}</Text>
+                    <Text style={styles.homeChallanAmount}>₹{item.amount}</Text>
+                  </View>
+                  <Text style={styles.homeChallanLoc} numberOfLines={1}>{item.location}</Text>
+                  <View style={styles.homeChallanFooter}>
+                    <View style={styles.homeChallanBadge}>
+                      <Text style={styles.homeChallanBadgeText}>{item.vehicleNumber}</Text>
+                    </View>
+                    <Text style={styles.homeChallanDate}>{item.date}</Text>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )}
+
+          {/* ── 5. TIPS & MAINTENANCE SECTION ── */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Tips & Maintenance</Text>
+            <TouchableOpacity onPress={onOpenTips} activeOpacity={0.6}>
+              <Text style={styles.viewAllLink}>View All ❯</Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            style={styles.homeFeaturedCard}
+            onPress={onOpenTips}
+            activeOpacity={0.88}
+          >
+            <Image source={require('../../../assets/services_images/service center.jpg')} style={styles.homeFeaturedImg} resizeMode="cover" />
+            <View style={styles.homeFeaturedOverlay} />
+            <View style={styles.homeFeaturedContent}>
+              <View style={styles.homeFeaturedBadge}>
+                <Text style={styles.homeFeaturedBadgeText}>🔥 MONSOON SPECIAL</Text>
+              </View>
+              <Text style={styles.homeFeaturedTitle}>Monsoon Car Care Special Checklist</Text>
+              <Text style={styles.homeFeaturedDesc} numberOfLines={1}>Ensure brakes, wipers, and tyres are ready for heavy rains...</Text>
+            </View>
+          </TouchableOpacity>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.homeTipsScroll}
+          >
+            {homeMockTips.map((tip) => (
+              <TouchableOpacity
+                key={tip.id}
+                style={styles.homeTipCard}
+                onPress={onOpenTips}
+                activeOpacity={0.88}
+              >
+                <Image source={tipImages[tip.imageKey]} style={styles.homeTipCardImg} resizeMode="cover" />
+                <View style={styles.homeTipCardContent}>
+                  <View style={styles.homeTipCategoryBadge}>
+                    <Text style={styles.homeTipCategoryText}>{tip.category}</Text>
+                  </View>
+                  <Text style={styles.homeTipCardTitle} numberOfLines={2}>{tip.title}</Text>
+                  <Text style={styles.homeTipCardMeta}>⏳ {tip.readTime}</Text>
                 </View>
               </TouchableOpacity>
             ))}
           </ScrollView>
-        )}
-
-        {/* ── 5. TIPS & MAINTENANCE SECTION ── */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Tips & Maintenance</Text>
-          <TouchableOpacity onPress={onOpenTips} activeOpacity={0.6}>
-            <Text style={styles.viewAllLink}>View All ❯</Text>
-          </TouchableOpacity>
         </View>
-
-        <TouchableOpacity
-          style={styles.homeFeaturedCard}
-          onPress={onOpenTips}
-          activeOpacity={0.88}
-        >
-          <Image source={require('../../../assets/services_images/service center.jpg')} style={styles.homeFeaturedImg} resizeMode="cover" />
-          <View style={styles.homeFeaturedOverlay} />
-          <View style={styles.homeFeaturedContent}>
-            <View style={styles.homeFeaturedBadge}>
-              <Text style={styles.homeFeaturedBadgeText}>🔥 MONSOON SPECIAL</Text>
-            </View>
-            <Text style={styles.homeFeaturedTitle}>Monsoon Car Care Special Checklist</Text>
-            <Text style={styles.homeFeaturedDesc} numberOfLines={1}>Ensure brakes, wipers, and tyres are ready for heavy rains...</Text>
-          </View>
-        </TouchableOpacity>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.homeTipsScroll}
-        >
-          {homeMockTips.map((tip) => (
-            <TouchableOpacity
-              key={tip.id}
-              style={styles.homeTipCard}
-              onPress={onOpenTips}
-              activeOpacity={0.88}
-            >
-              <Image source={tipImages[tip.imageKey]} style={styles.homeTipCardImg} resizeMode="cover" />
-              <View style={styles.homeTipCardContent}>
-                <View style={styles.homeTipCategoryBadge}>
-                  <Text style={styles.homeTipCategoryText}>{tip.category}</Text>
-                </View>
-                <Text style={styles.homeTipCardTitle} numberOfLines={2}>{tip.title}</Text>
-                <Text style={styles.homeTipCardMeta}>⏳ {tip.readTime}</Text>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+      </Animated.ScrollView>
 
       {/* ── WEEKLY NOTIFICATIONS MODAL ── */}
       <Modal visible={notifBoxOpen} transparent animationType="fade">
@@ -650,51 +672,46 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: '#2563EB',
-    paddingTop: 54,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    position: 'relative',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
     overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 3,
   },
-  circleOrnament1: {
-    position: 'absolute',
-    top: -40,
-    right: -40,
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  circleOrnament2: {
-    position: 'absolute',
-    top: 10,
-    right: 50,
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-  },
-  headerTopRow: {
+  headerContent: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    marginBottom: 20,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
   },
-  headerRightActions: {
+  headerLeft: {
+    justifyContent: 'center',
+  },
+  headerMiddle: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    justifyContent: 'center',
   },
   avatarButton: {
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -703,42 +720,43 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     color: 'white',
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '800',
   },
   avatarImage: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     borderWidth: 1.5,
     borderColor: 'white',
   },
-  headerGreetingSection: {
-    paddingHorizontal: 20,
+  greetingLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   welcomeText: {
     color: 'rgba(219, 234, 254, 0.85)',
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '500',
   },
   profileName: {
     color: 'white',
-    fontSize: 18,
+    fontSize: 13,
     fontWeight: '800',
-    marginTop: 2,
+    marginLeft: 3,
   },
   locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
-    gap: 4,
+    gap: 3,
+    marginTop: 2,
   },
   locationPin: {
-    fontSize: 10,
+    fontSize: 9,
   },
   locationText: {
     color: 'rgba(219, 234, 254, 0.75)',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '600',
   },
   iconButton: {
@@ -1172,7 +1190,8 @@ const styles = StyleSheet.create({
   notifDropdown: {
     backgroundColor: 'white',
     borderRadius: 24,
-    width: width - 40,
+    width: '90%',
+    maxWidth: 420,
     maxHeight: 400,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 10 },

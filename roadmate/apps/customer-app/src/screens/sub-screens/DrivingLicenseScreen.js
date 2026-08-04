@@ -1,5 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // roadmate/apps/customer-app/src/screens/sub-screens/DrivingLicenseScreen.js
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   Modal, TextInput, Alert, ActivityIndicator
@@ -17,28 +20,29 @@ const RELATIONSHIPS = ['Self', 'Father', 'Mother', 'Brother', 'Sister', 'Spouse'
 const LICENSE_TYPES = ['LMV', 'MC', 'HMV', 'TRANS', 'LMV-TR', 'MCWG', 'Other'];
 
 export default function DrivingLicenseScreen({ onBack }) {
-  const [loading, setLoading]           = useState(false);
-  const [licenses, setLicenses]         = useState([]);
-  const [filter, setFilter]             = useState('All Licenses');
-  const [search, setSearch]             = useState('');
+  const insets = useSafeAreaInsets();
+  const [loading, setLoading] = useState(false);
+  const [licenses, setLicenses] = useState([]);
+  const [filter, setFilter] = useState('All Licenses');
+  const [search, setSearch] = useState('');
 
   // Modal states
-  const [modalOpen, setModalOpen]       = useState(false);
-  const [editingId, setEditingId]       = useState(null);
-  const [detailOpen, setDetailOpen]     = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [selectedLicense, setSelectedLicense] = useState(null);
-  const [submitting, setSubmitting]     = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // Form
-  const [formHolder, setFormHolder]         = useState('');
+  const [formHolder, setFormHolder] = useState('');
   const [formRelationship, setFormRelationship] = useState('Self');
-  const [formLicenseNo, setFormLicenseNo]   = useState('');
+  const [formLicenseNo, setFormLicenseNo] = useState('');
   const [formLicenseType, setFormLicenseType] = useState('LMV');
-  const [formIssueDate, setFormIssueDate]   = useState('');
+  const [formIssueDate, setFormIssueDate] = useState('');
   const [formExpiryDate, setFormExpiryDate] = useState('');
-  const [formDOB, setFormDOB]               = useState('');
-  const [formAddress, setFormAddress]       = useState('');
-  const [formNotes, setFormNotes]           = useState('');
+  const [formDOB, setFormDOB] = useState('');
+  const [formAddress, setFormAddress] = useState('');
+  const [formNotes, setFormNotes] = useState('');
   const [formVehicleClasses, setFormVehicleClasses] = useState('');
 
   const loadLicenses = useCallback(async () => {
@@ -58,12 +62,12 @@ export default function DrivingLicenseScreen({ onBack }) {
   const displayedLicenses = filterDrivingLicenses(licenses, filter, search);
 
   // Summary counts
-  const activeCount     = licenses.filter(l => calculateLicenseExpiry(l.expiryDate).status === 'Valid').length;
-  const expiringCount   = licenses.filter(l => {
+  const activeCount = licenses.filter(l => calculateLicenseExpiry(l.expiryDate).status === 'Valid').length;
+  const expiringCount = licenses.filter(l => {
     const s = calculateLicenseExpiry(l.expiryDate).status;
     return s === 'Expiring Soon' || s === 'Expires Tomorrow';
   }).length;
-  const expiredCount    = licenses.filter(l => calculateLicenseExpiry(l.expiryDate).status === 'Expired').length;
+  const expiredCount = licenses.filter(l => calculateLicenseExpiry(l.expiryDate).status === 'Expired').length;
 
   const openAddModal = () => {
     setEditingId(null);
@@ -98,17 +102,17 @@ export default function DrivingLicenseScreen({ onBack }) {
     setSubmitting(true);
     try {
       const payload = {
-        holderName:     formHolder.trim(),
-        relationship:   formRelationship,
-        licenseNumber:  formLicenseNo.trim().toUpperCase(),
-        licenseType:    formLicenseType,
-        issueDate:      formIssueDate,
-        expiryDate:     formExpiryDate,
-        dob:            formDOB,
-        address:        formAddress,
-        notes:          formNotes,
+        holderName: formHolder.trim(),
+        relationship: formRelationship,
+        licenseNumber: formLicenseNo.trim().toUpperCase(),
+        licenseType: formLicenseType,
+        issueDate: formIssueDate,
+        expiryDate: formExpiryDate,
+        dob: formDOB,
+        address: formAddress,
+        notes: formNotes,
         vehicleClasses: formVehicleClasses.split(',').map(s => s.trim()).filter(Boolean),
-        photo:          null,
+        photo: null,
       };
       if (editingId) {
         await updateLicense(editingId, payload);
@@ -139,22 +143,29 @@ export default function DrivingLicenseScreen({ onBack }) {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          {onBack && (
-            <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
-              <Text style={styles.backArrow}>←</Text>
-            </TouchableOpacity>
-          )}
-          <View>
-            <Text style={styles.headerTitle}>Driving Licenses</Text>
-            <Text style={styles.headerSub}>{licenses.length} license{licenses.length !== 1 ? 's' : ''} · Family</Text>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={{ height: 120 - insets.top, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20 }}>
+          <View style={styles.headerLeft}>
+            {onBack && (
+              <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
+                <Ionicons name="arrow-back" style={styles.backArrow} />
+              </TouchableOpacity>
+            )}
+            <View>
+              <Text style={styles.headerTitle}>Driving Licenses</Text>
+              <Text style={[styles.headerSub, { color: 'rgba(219, 234, 254, 0.85)' }]}>{licenses.length} license{licenses.length !== 1 ? 's' : ''} · Family</Text>
+            </View>
           </View>
+          <TouchableOpacity style={styles.addBtn} onPress={openAddModal} activeOpacity={0.85}>
+            <Text style={styles.addBtnText}>+ Add</Text>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity style={styles.addBtn} onPress={openAddModal} activeOpacity={0.85}>
-          <Text style={styles.addBtnText}>+ Add</Text>
-        </TouchableOpacity>
-      </View>
+      </LinearGradient>
 
       {/* Summary strip */}
       {licenses.length > 0 && (
@@ -302,14 +313,14 @@ export default function DrivingLicenseScreen({ onBack }) {
                   </View>
 
                   {[
-                    { l: 'License Number',  v: selectedLicense.licenseNumber },
-                    { l: 'License Type',    v: selectedLicense.licenseType },
+                    { l: 'License Number', v: selectedLicense.licenseNumber },
+                    { l: 'License Type', v: selectedLicense.licenseType },
                     { l: 'Vehicle Classes', v: (selectedLicense.vehicleClasses || []).join(', ') },
-                    { l: 'Issue Date',      v: formatLicenseDate(selectedLicense.issueDate) },
-                    { l: 'Expiry Date',     v: formatLicenseDate(selectedLicense.expiryDate) },
-                    { l: 'Date of Birth',   v: selectedLicense.dob ? formatLicenseDate(selectedLicense.dob) : '—' },
-                    { l: 'Address',         v: selectedLicense.address || '—' },
-                    { l: 'Notes',           v: selectedLicense.notes || '—' },
+                    { l: 'Issue Date', v: formatLicenseDate(selectedLicense.issueDate) },
+                    { l: 'Expiry Date', v: formatLicenseDate(selectedLicense.expiryDate) },
+                    { l: 'Date of Birth', v: selectedLicense.dob ? formatLicenseDate(selectedLicense.dob) : '—' },
+                    { l: 'Address', v: selectedLicense.address || '—' },
+                    { l: 'Notes', v: selectedLicense.notes || '—' },
                   ].map(row => (
                     <View key={row.l} style={styles.detailRow}>
                       <Text style={styles.detailLabel}>{row.l}</Text>

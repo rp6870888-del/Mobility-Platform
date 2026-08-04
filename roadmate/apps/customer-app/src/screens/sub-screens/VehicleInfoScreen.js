@@ -1,5 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // roadmate/apps/customer-app/src/screens/sub-screens/VehicleInfoScreen.js
 import React, { useState, useEffect } from 'react';
+<<<<<<< HEAD
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+=======
+>>>>>>> d191579ee26aa35bc7ee6591e6c1f77f8c2a59b2
 import {
   View,
   Text,
@@ -18,6 +24,7 @@ import { filterVehicles } from '../../utils/vehicleUtils';
 const { width } = Dimensions.get('window');
 
 export default function VehicleInfoScreen({ vehicles = [], initialVehicleId, onBack }) {
+  const insets = useSafeAreaInsets();
   const [selectedFilter, setSelectedFilter] = useState('All Vehicles');
   const filteredVehicles = filterVehicles(vehicles, selectedFilter);
 
@@ -66,15 +73,24 @@ export default function VehicleInfoScreen({ vehicles = [], initialVehicleId, onB
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={[styles.header, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Vehicle Info</Text>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={{ height: 120 - insets.top, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20 }}>
+          <View style={{ flex: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 12, marginRight: 12 }}>
+            <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
+              <Ionicons name="arrow-back" style={styles.backArrow} />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle} numberOfLines={1} ellipsizeMode="tail">Vehicle Info</Text>
+          </View>
+          <View style={{ flexShrink: 1, maxWidth: 160, alignItems: 'flex-end', justifyContent: 'center' }}>
+            <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} darkTheme={true} />
+          </View>
         </View>
-        <VehicleFilterDropdown selectedOption={selectedFilter} onSelectOption={setSelectedFilter} darkTheme={false} />
-      </View>
+      </LinearGradient>
 
       {/* Horizontal switcher list */}
       {vehicles.length > 0 && (

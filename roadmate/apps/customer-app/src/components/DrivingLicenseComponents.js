@@ -124,7 +124,7 @@ export const DrivingLicenseSummary = React.memo(function DrivingLicenseSummary({
     <TouchableOpacity style={styles.summaryCard} onPress={onTap} activeOpacity={0.85}>
       <View style={styles.summaryLeft}>
         <Text style={styles.summaryEmoji}>🪪</Text>
-        <View>
+        <View style={styles.summaryTextContainer}>
           <Text style={styles.summaryTitle}>Driving Licenses</Text>
           <Text style={styles.summarySubtitle}>{licenses.length} license{licenses.length !== 1 ? 's' : ''} · Tap to View</Text>
         </View>
@@ -322,6 +322,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 12,
     borderWidth: 1,
     borderColor: '#EFF6FF',
     shadowColor: '#2563EB',
@@ -330,11 +332,19 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  summaryLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  summaryLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flexShrink: 1,
+  },
+  summaryTextContainer: {
+    flexShrink: 1,
+  },
   summaryEmoji: { fontSize: 28 },
   summaryTitle: { fontSize: 14, fontWeight: '800', color: '#1E293B' },
   summarySubtitle: { fontSize: 11, color: '#64748B', fontWeight: '500', marginTop: 2 },
-  summaryStats: { flexDirection: 'row', gap: 6 },
+  summaryStats: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   summaryStat: { alignItems: 'center', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
   summaryStatNum: { fontSize: 16, fontWeight: '900' },
   summaryStatLabel: { fontSize: 8, fontWeight: '700', marginTop: 1 },

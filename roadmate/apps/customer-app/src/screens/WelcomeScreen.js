@@ -37,7 +37,7 @@ export default function WelcomeScreen({ navigation }) {
   const floatAnim2 = useRef(new Animated.Value(0)).current;
   const floatAnim3 = useRef(new Animated.Value(0)).current;
   const floatAnim4 = useRef(new Animated.Value(0)).current;
-  
+
   // Pulsing scale for the central badge
   const pulseScale = useRef(new Animated.Value(1)).current;
 
@@ -127,10 +127,10 @@ export default function WelcomeScreen({ navigation }) {
         <View style={styles.featureGrid}>
           {/* Card 1: RC Book (Top Left) */}
           <Animated.View style={[
-            styles.featureCard, 
-            { 
-              backgroundColor: '#EFF6FF', 
-              borderColor: '#DBEAFE', 
+            styles.featureCard,
+            {
+              backgroundColor: '#EFF6FF',
+              borderColor: '#DBEAFE',
               transform: [{ translateY: floatAnim1 }]
             }
           ]}>
@@ -142,10 +142,10 @@ export default function WelcomeScreen({ navigation }) {
 
           {/* Card 2: Services (Top Right) */}
           <Animated.View style={[
-            styles.featureCard, 
-            { 
-              backgroundColor: '#F0FDF4', 
-              borderColor: '#BBF7D0', 
+            styles.featureCard,
+            {
+              backgroundColor: '#F0FDF4',
+              borderColor: '#BBF7D0',
               transform: [{ translateY: floatAnim2 }]
             }
           ]}>
@@ -157,10 +157,10 @@ export default function WelcomeScreen({ navigation }) {
 
           {/* Card 3: Vehicle (Bottom Left) */}
           <Animated.View style={[
-            styles.featureCard, 
-            { 
-              backgroundColor: '#FFF7ED', 
-              borderColor: '#FED7AA', 
+            styles.featureCard,
+            {
+              backgroundColor: '#FFF7ED',
+              borderColor: '#FED7AA',
               transform: [{ translateY: floatAnim3 }]
             }
           ]}>
@@ -172,10 +172,10 @@ export default function WelcomeScreen({ navigation }) {
 
           {/* Card 4: Navigate (Bottom Right) */}
           <Animated.View style={[
-            styles.featureCard, 
-            { 
-              backgroundColor: '#FDF4FF', 
-              borderColor: '#E9D5FF', 
+            styles.featureCard,
+            {
+              backgroundColor: '#FDF4FF',
+              borderColor: '#E9D5FF',
               transform: [{ translateY: floatAnim4 }]
             }
           ]}>
@@ -206,13 +206,8 @@ export default function WelcomeScreen({ navigation }) {
 
       {/* Auth Action Buttons */}
       <View style={styles.bottomSection}>
-        <TouchableOpacity style={styles.googleButton} onPress={handleGoogleLogin} activeOpacity={0.88}>
-          <Text style={styles.googleG}>G</Text>
-          <Text style={styles.googleButtonText}>Continue with Google</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.emailButton} onPress={handleEmailLogin} activeOpacity={0.85}>
-          <Text style={styles.emailButtonText}>Continue with Email</Text>
+        <TouchableOpacity style={styles.primaryEmailButton} onPress={handleEmailLogin} activeOpacity={0.85}>
+          <Text style={styles.primaryEmailButtonText}>Continue with Email</Text>
         </TouchableOpacity>
 
         <Text style={styles.footerTerms}>
@@ -382,12 +377,11 @@ const styles = StyleSheet.create({
     marginTop: 12,
     gap: 12,
   },
-  googleButton: {
+  primaryEmailButton: {
     width: '100%',
     backgroundColor: '#2563EB',
     borderRadius: 16,
     paddingVertical: 15,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#2563EB',
@@ -396,31 +390,10 @@ const styles = StyleSheet.create({
     shadowRadius: 15,
     elevation: 5,
   },
-  googleG: {
-    color: 'white',
-    fontSize: 18,
-    fontWeight: '900',
-    marginRight: 8,
-  },
-  googleButtonText: {
+  primaryEmailButtonText: {
     color: 'white',
     fontSize: 16,
     fontWeight: '700',
-  },
-  emailButton: {
-    width: '100%',
-    backgroundColor: 'white',
-    borderWidth: 1.5,
-    borderColor: '#E5E7EB',
-    borderRadius: 16,
-    paddingVertical: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emailButtonText: {
-    color: '#111827',
-    fontSize: 16,
-    fontWeight: '600',
   },
   footerTerms: {
     textAlign: 'center',

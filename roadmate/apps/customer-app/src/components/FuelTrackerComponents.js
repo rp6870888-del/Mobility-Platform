@@ -114,13 +114,17 @@ export const FuelSummaryCard = React.memo(function FuelSummaryCard({ summary }) 
         )}
       </View>
 
-      {/* 6 metric grid */}
+      {/* 5 metric vertical stacked list */}
       <View style={styles.metricsGrid}>
         {metrics.slice(1).map(m => (
-          <View key={m.label} style={[styles.metricBox, { borderLeftColor: m.color }]}>
-            <Text style={styles.metricIcon}>{m.icon}</Text>
-            <Text style={styles.metricLabel}>{m.label}</Text>
-            <Text style={[styles.metricValue, { color: m.color }]}>{m.value}</Text>
+          <View key={m.label} style={styles.metricBox}>
+            <View style={[styles.metricIconWrap, { backgroundColor: 'rgba(255,255,255,0.18)' }]}>
+              <Text style={styles.metricIcon}>{m.icon}</Text>
+            </View>
+            <View style={styles.metricTextWrap}>
+              <Text style={styles.metricLabel}>{m.label}</Text>
+            </View>
+            <Text style={styles.metricValue}>{m.value}</Text>
           </View>
         ))}
       </View>
@@ -313,11 +317,13 @@ const styles = StyleSheet.create({
   heroLabel: { fontSize: 11, color: '#FCA5A5', fontWeight: '700', letterSpacing: 1 },
   heroValue: { fontSize: 32, fontWeight: '900', color: '#FFFFFF', marginTop: 4 },
   lastEntry: { fontSize: 11, color: '#FECACA', fontWeight: '500', marginTop: 4, textAlign: 'center' },
-  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  metricBox: { flex: 1, minWidth: (width - 80) / 2, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: 10, borderLeftWidth: 3 },
-  metricIcon: { fontSize: 16, marginBottom: 4 },
-  metricLabel: { fontSize: 9, color: '#FCA5A5', fontWeight: '700', letterSpacing: 0.3 },
-  metricValue: { fontSize: 13, fontWeight: '800', marginTop: 2 },
+  metricsGrid: { flexDirection: 'column', gap: 10, width: '100%' },
+  metricBox: { width: '100%', flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 16, padding: 14, gap: 12 },
+  metricIconWrap: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  metricTextWrap: { flex: 1 },
+  metricIcon: { fontSize: 18 },
+  metricLabel: { fontSize: 11, color: '#FCA5A5', fontWeight: '700', letterSpacing: 0.5 },
+  metricValue: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
 
   // Mileage Card
   mileageCard: { backgroundColor: '#ECFDF5', borderRadius: 12, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#A7F3D0' },

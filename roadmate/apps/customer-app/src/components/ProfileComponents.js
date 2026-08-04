@@ -1,15 +1,15 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  TextInput, 
-  Modal, 
-  Image, 
-  ScrollView, 
-  Switch, 
-  Dimensions 
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  Modal,
+  Image,
+  ScrollView,
+  Switch,
+  Dimensions
 } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -30,13 +30,13 @@ const MOCK_AVATAR_CAMERA = [
 ];
 
 // ── 1. PROFILE HEADER ──
-export function ProfileHeader({ 
-  avatarUri, 
-  name, 
-  email, 
-  phone, 
-  onEditPress, 
-  onUpdateAvatar 
+export function ProfileHeader({
+  avatarUri,
+  name,
+  email,
+  phone,
+  onEditPress,
+  onUpdateAvatar
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -79,8 +79,8 @@ export function ProfileHeader({
   return (
     <View style={headerStyles.container}>
       <View style={headerStyles.avatarSection}>
-        <TouchableOpacity 
-          onPress={() => setPickerOpen(true)} 
+        <TouchableOpacity
+          onPress={() => setPickerOpen(true)}
           style={headerStyles.avatarWrapper}
           activeOpacity={0.85}
         >
@@ -99,8 +99,8 @@ export function ProfileHeader({
         <Text style={headerStyles.nameText}>{name}</Text>
         <Text style={headerStyles.contactText}>{email}  |  {phone}</Text>
 
-        <TouchableOpacity 
-          onPress={onEditPress} 
+        <TouchableOpacity
+          onPress={onEditPress}
           style={headerStyles.editProfileBtn}
           activeOpacity={0.7}
         >
@@ -110,15 +110,15 @@ export function ProfileHeader({
 
       {/* CHOOSE IMAGE SOURCE MODAL */}
       <Modal visible={pickerOpen} transparent animationType="fade">
-        <TouchableOpacity 
-          style={pickerStyles.overlay} 
-          activeOpacity={1} 
+        <TouchableOpacity
+          style={pickerStyles.overlay}
+          activeOpacity={1}
           onPress={() => setPickerOpen(false)}
         >
           <View style={pickerStyles.card}>
             <Text style={pickerStyles.title}>Update Profile Picture</Text>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               onPress={() => { setPickerOpen(false); setCameraOpen(true); }}
               style={pickerStyles.option}
               activeOpacity={0.7}
@@ -127,7 +127,7 @@ export function ProfileHeader({
               <Text style={pickerStyles.optionText}>Take Photo (Camera)</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => { setPickerOpen(false); setGalleryOpen(true); }}
               style={[pickerStyles.option, pickerStyles.borderTop]}
               activeOpacity={0.7}
@@ -136,7 +136,7 @@ export function ProfileHeader({
               <Text style={pickerStyles.optionText}>Choose from Gallery</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => setPickerOpen(false)}
               style={pickerStyles.cancelBtn}
               activeOpacity={0.7}
@@ -173,7 +173,7 @@ export function ProfileHeader({
             </View>
 
             <View style={cameraStyles.actionRow}>
-              <TouchableOpacity 
+              <TouchableOpacity
                 disabled={capturing}
                 onPress={startCameraCapture}
                 style={cameraStyles.shutterBtn}
@@ -225,11 +225,11 @@ export function ProfileHeader({
 }
 
 // ── 2. PERSONAL INFO & INFOCARD ──
-export function InfoCard({ 
-  details, 
-  isEditing, 
-  onCancel, 
-  onSave 
+export function InfoCard({
+  details,
+  isEditing,
+  onCancel,
+  onSave
 }) {
   const [formData, setFormData] = useState({ ...details });
   const [errors, setErrors] = useState({});
@@ -314,12 +314,12 @@ export function InfoCard({
   return (
     <View style={[infoCardStyles.card, infoCardStyles.editingCard]}>
       <Text style={infoCardStyles.title}>Edit Personal Details</Text>
-      
+
       {/* Full Name Input */}
       <View style={infoCardStyles.inputGroup}>
         <Text style={infoCardStyles.inputLabel}>Full Name</Text>
-        <TextInput 
-          style={[infoCardStyles.input, errors.name ? infoCardStyles.inputError : null]} 
+        <TextInput
+          style={[infoCardStyles.input, errors.name ? infoCardStyles.inputError : null]}
           value={formData.name}
           onChangeText={(v) => setFormData({ ...formData, name: v })}
           placeholder="Enter full name"
@@ -331,8 +331,8 @@ export function InfoCard({
       {/* Mobile Input */}
       <View style={infoCardStyles.inputGroup}>
         <Text style={infoCardStyles.inputLabel}>Mobile Number</Text>
-        <TextInput 
-          style={[infoCardStyles.input, errors.phone ? infoCardStyles.inputError : null]} 
+        <TextInput
+          style={[infoCardStyles.input, errors.phone ? infoCardStyles.inputError : null]}
           value={formData.phone}
           onChangeText={(v) => setFormData({ ...formData, phone: v })}
           placeholder="10-digit mobile number"
@@ -345,8 +345,8 @@ export function InfoCard({
       {/* Email Input */}
       <View style={infoCardStyles.inputGroup}>
         <Text style={infoCardStyles.inputLabel}>Email Address</Text>
-        <TextInput 
-          style={[infoCardStyles.input, errors.email ? infoCardStyles.inputError : null]} 
+        <TextInput
+          style={[infoCardStyles.input, errors.email ? infoCardStyles.inputError : null]}
           value={formData.email}
           onChangeText={(v) => setFormData({ ...formData, email: v })}
           placeholder="example@email.com"
@@ -360,8 +360,8 @@ export function InfoCard({
       {/* DOB Input */}
       <View style={infoCardStyles.inputGroup}>
         <Text style={infoCardStyles.inputLabel}>Date of Birth (YYYY-MM-DD)</Text>
-        <TextInput 
-          style={[infoCardStyles.input, errors.dob ? infoCardStyles.inputError : null]} 
+        <TextInput
+          style={[infoCardStyles.input, errors.dob ? infoCardStyles.inputError : null]}
           value={formData.dob}
           onChangeText={(v) => setFormData({ ...formData, dob: v })}
           placeholder="YYYY-MM-DD"
@@ -402,12 +402,12 @@ export function InfoCard({
       {/* Address Input */}
       <View style={infoCardStyles.inputGroup}>
         <Text style={infoCardStyles.inputLabel}>Address</Text>
-        <TextInput 
+        <TextInput
           style={[
-            infoCardStyles.input, 
+            infoCardStyles.input,
             infoCardStyles.textArea,
             errors.address ? infoCardStyles.inputError : null
-          ]} 
+          ]}
           value={formData.address}
           onChangeText={(v) => setFormData({ ...formData, address: v })}
           placeholder="Enter address details"
@@ -420,7 +420,7 @@ export function InfoCard({
 
       {/* Actions */}
       <View style={infoCardStyles.actionRow}>
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={onCancel}
           style={infoCardStyles.cancelBtn}
           activeOpacity={0.7}
@@ -428,7 +428,7 @@ export function InfoCard({
           <Text style={infoCardStyles.cancelText}>Cancel</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={handleSave}
           style={infoCardStyles.saveBtn}
           activeOpacity={0.8}
@@ -441,17 +441,17 @@ export function InfoCard({
 }
 
 // ── 3. SETTING ITEM ──
-export function SettingItem({ 
-  icon, 
-  label, 
-  description, 
-  value, 
-  onPress, 
-  border = true 
+export function SettingItem({
+  icon,
+  label,
+  description,
+  value,
+  onPress,
+  border = true
 }) {
   return (
-    <TouchableOpacity 
-      onPress={onPress} 
+    <TouchableOpacity
+      onPress={onPress}
       style={[settingStyles.container, border ? settingStyles.borderBottom : null]}
       activeOpacity={0.75}
     >
@@ -466,7 +466,7 @@ export function SettingItem({
           {description && <Text style={settingStyles.desc}>{description}</Text>}
         </View>
       </View>
-      
+
       <View style={settingStyles.rightCol}>
         {value && <Text style={settingStyles.valueText}>{value}</Text>}
         <Text style={settingStyles.arrow}>❯</Text>
@@ -476,12 +476,12 @@ export function SettingItem({
 }
 
 // ── 4. TOGGLE CARD ──
-export function ToggleCard({ 
-  label, 
-  description, 
-  value, 
-  onValueChange, 
-  border = true 
+export function ToggleCard({
+  label,
+  description,
+  value,
+  onValueChange,
+  border = true
 }) {
   return (
     <View style={[toggleStyles.container, border ? toggleStyles.borderBottom : null]}>
@@ -489,7 +489,7 @@ export function ToggleCard({
         <Text style={toggleStyles.label}>{label}</Text>
         {description && <Text style={toggleStyles.desc}>{description}</Text>}
       </View>
-      <Switch 
+      <Switch
         value={value}
         onValueChange={onValueChange}
         trackColor={{ false: '#E2E8F0', true: '#BFDBFE' }}
@@ -500,10 +500,10 @@ export function ToggleCard({
 }
 
 // ── 5. LOGOUT DIALOG ──
-export function LogoutDialog({ 
-  visible, 
-  onCancel, 
-  onLogout 
+export function LogoutDialog({
+  visible,
+  onCancel,
+  onLogout
 }) {
   return (
     <Modal visible={visible} transparent animationType="fade">
@@ -514,18 +514,18 @@ export function LogoutDialog({
           </View>
           <Text style={logoutStyles.title}>Logout</Text>
           <Text style={logoutStyles.message}>Are you sure you want to logout?</Text>
-          
+
           <View style={logoutStyles.btnRow}>
-            <TouchableOpacity 
-              onPress={onCancel} 
+            <TouchableOpacity
+              onPress={onCancel}
               style={logoutStyles.cancelBtn}
               activeOpacity={0.7}
             >
               <Text style={logoutStyles.cancelText}>Cancel</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
-              onPress={onLogout} 
+            <TouchableOpacity
+              onPress={onLogout}
               style={logoutStyles.logoutBtn}
               activeOpacity={0.8}
             >

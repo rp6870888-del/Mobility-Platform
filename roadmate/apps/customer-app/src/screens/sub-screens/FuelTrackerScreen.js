@@ -1,5 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 // roadmate/apps/customer-app/src/screens/sub-screens/FuelTrackerScreen.js
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   Modal, TextInput, Alert, ActivityIndicator, Dimensions
@@ -25,6 +28,7 @@ const { width } = Dimensions.get('window');
 const FUEL_TYPES = ['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'];
 
 export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onBack }) {
+  const insets = useSafeAreaInsets();
   // ── Tabs: dashboard | logs | analytics | vehicles ──
   const [activeTab, setActiveTab] = useState('dashboard');
 
@@ -36,33 +40,33 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
   const [loading, setLoading] = useState(false);
 
   // ── Data ──
-  const [enrichedLogs, setEnrichedLogs]         = useState([]);
-  const [fuelSummary, setFuelSummary]           = useState(null);
+  const [enrichedLogs, setEnrichedLogs] = useState([]);
+  const [fuelSummary, setFuelSummary] = useState(null);
   const [vehicleSummaries, setVehicleSummaries] = useState({});
-  const [analyticsData, setAnalyticsData]       = useState(null);
+  const [analyticsData, setAnalyticsData] = useState(null);
 
   // ── History Filters ──
-  const [searchQuery, setSearchQuery]       = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedFuelType, setSelectedFuelType] = useState(null);
-  const [selectedSort, setSelectedSort]     = useState('Latest First');
+  const [selectedSort, setSelectedSort] = useState('Latest First');
 
   // ── Modals ──
-  const [entryModalOpen, setEntryModalOpen]   = useState(false);
-  const [editingEntryId, setEditingEntryId]   = useState(null);
+  const [entryModalOpen, setEntryModalOpen] = useState(false);
+  const [editingEntryId, setEditingEntryId] = useState(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [selectedDetails, setSelectedDetails] = useState(null);
 
   // ── Form ──
-  const [formVehicleId, setFormVehicleId]         = useState(vehicles[0]?.id || '');
-  const [formDate, setFormDate]                   = useState('');
-  const [formOdometer, setFormOdometer]           = useState('');
-  const [formQuantity, setFormQuantity]           = useState('');
-  const [formCost, setFormCost]                   = useState('');
+  const [formVehicleId, setFormVehicleId] = useState(vehicles[0]?.id || '');
+  const [formDate, setFormDate] = useState('');
+  const [formOdometer, setFormOdometer] = useState('');
+  const [formQuantity, setFormQuantity] = useState('');
+  const [formCost, setFormCost] = useState('');
   const [formPricePerLitre, setFormPricePerLitre] = useState('');
-  const [formStation, setFormStation]             = useState('');
-  const [formFuelType, setFormFuelType]           = useState('Petrol');
-  const [formNotes, setFormNotes]                 = useState('');
-  const [submitting, setSubmitting]               = useState(false);
+  const [formStation, setFormStation] = useState('');
+  const [formFuelType, setFormFuelType] = useState('Petrol');
+  const [formNotes, setFormNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   // ── Load (Avoid filter flicker by keeping previous data visible) ──
   const reloadData = useCallback(async () => {
@@ -101,7 +105,7 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
     searchQuery
   ).sort((a, b) => {
     if (selectedSort === 'Oldest First') return new Date(a.date) - new Date(b.date);
-    if (selectedSort === 'Highest Cost')  return b.cost - a.cost;
+    if (selectedSort === 'Highest Cost') return b.cost - a.cost;
     return new Date(b.date) - new Date(a.date);
   });
 
@@ -110,8 +114,8 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
   const vehicleWiseMileage = getVehicleWiseMileage(enrichedLogs, vehicles);
 
   // ── Derived: form vehicles matching active vehicle category filter ──
-  const availableFormVehicles = editingEntryId 
-    ? vehicles 
+  const availableFormVehicles = editingEntryId
+    ? vehicles
     : filterVehicles(vehicles, selectedFilter);
 
   // ── Form helpers ──
@@ -158,16 +162,16 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
     setSubmitting(true);
     try {
       const payload = {
-        vehicleId:     formVehicleId,
-        vehicleName:   vehicle?.name || vehicle?.model || 'Unknown',
-        date:          formDate,
-        odometer:      parseInt(formOdometer),
-        quantity:      parseFloat(formQuantity),
-        cost:          parseFloat(formCost),
+        vehicleId: formVehicleId,
+        vehicleName: vehicle?.name || vehicle?.model || 'Unknown',
+        date: formDate,
+        odometer: parseInt(formOdometer),
+        quantity: parseFloat(formQuantity),
+        cost: parseFloat(formCost),
         pricePerLitre: parseFloat(formPricePerLitre) || parseFloat(formCost) / parseFloat(formQuantity),
-        station:       formStation,
-        fuelType:      formFuelType,
-        notes:         formNotes
+        station: formStation,
+        fuelType: formFuelType,
+        notes: formNotes
       };
       if (editingEntryId) {
         await updateFuelLog(editingEntryId, payload);
@@ -342,30 +346,39 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
   return (
     <View style={styles.container}>
       {/* ── HEADER ── */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          {onBack && (
-            <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
-              <Text style={styles.backArrow}>←</Text>
-            </TouchableOpacity>
-          )}
-          <Text style={styles.headerTitle}>Fuel & Mileage</Text>
+      <LinearGradient
+        colors={['#2563EB', '#1D4ED8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.header, { height: 120, paddingTop: insets.top, paddingBottom: 0, justifyContent: 'center' }]}
+      >
+        <View style={{ height: 120 - insets.top, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20 }}>
+          <View style={styles.headerLeft}>
+            {onBack && (
+              <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
+                <Ionicons name="arrow-back" style={styles.backArrow} />
+              </TouchableOpacity>
+            )}
+            <Text style={styles.headerTitle} numberOfLines={1} ellipsizeMode="tail">Fuel & Mileage</Text>
+          </View>
+          <View style={{ flexShrink: 1, maxWidth: 160, alignItems: 'flex-end', justifyContent: 'center' }}>
+            <VehicleFilterDropdown
+              selectedOption={selectedFilter}
+              onSelectOption={setSelectedFilter}
+              vehicles={vehicles}
+              darkTheme={true}
+            />
+          </View>
         </View>
-        <VehicleFilterDropdown
-          selectedOption={selectedFilter}
-          onSelectOption={setSelectedFilter}
-          vehicles={vehicles}
-          darkTheme={false}
-        />
-      </View>
+      </LinearGradient>
 
       {/* ── TAB BAR ── */}
       <View style={styles.tabBar}>
         {[
           { key: 'dashboard', icon: '📊', label: 'Dashboard' },
-          { key: 'logs',      icon: '📋', label: 'Fuel Logs'  },
-          { key: 'analytics', icon: '📈', label: 'Analytics'  },
-          { key: 'vehicles',  icon: '🚗', label: 'Vehicles'   },
+          { key: 'logs', icon: '📋', label: 'Fuel Logs' },
+          { key: 'analytics', icon: '📈', label: 'Analytics' },
+          { key: 'vehicles', icon: '🚗', label: 'Vehicles' },
         ].map(tab => (
           <TouchableOpacity
             key={tab.key}
@@ -411,8 +424,8 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
                     {selectedFilter === '2 Wheelers' || selectedFilter === '2 Wheeler' || selectedFilter === 'twoWheeler'
                       ? 'No two-wheelers are available. Add a two-wheeler first.'
                       : selectedFilter === '4 Wheelers' || selectedFilter === '4 Wheeler' || selectedFilter === 'fourWheeler'
-                      ? 'No four-wheelers are available. Add a four-wheeler first.'
-                      : 'No vehicles are available. Add a vehicle first.'}
+                        ? 'No four-wheelers are available. Add a four-wheeler first.'
+                        : 'No vehicles are available. Add a vehicle first.'}
                   </Text>
                 </View>
               ) : (
@@ -504,18 +517,18 @@ export default function FuelTrackerScreen({ vehicles = [], initialVehicleId, onB
             {selectedDetails && (
               <ScrollView showsVerticalScrollIndicator={false}>
                 {[
-                  { l: 'Vehicle',       v: selectedDetails.vehicleName },
-                  { l: 'Date',          v: selectedDetails.date },
-                  { l: 'Fuel Type',     v: selectedDetails.fuelType },
-                  { l: 'Station',       v: selectedDetails.station },
-                  { l: 'Quantity',      v: `${selectedDetails.quantity} ${selectedDetails.fuelType === 'Electric' ? 'kWh' : 'L'}` },
-                  { l: 'Total Cost',    v: formatINR(selectedDetails.cost) },
-                  { l: 'Price/Litre',   v: `₹${selectedDetails.pricePerLitre}` },
-                  { l: 'Odometer',      v: `${selectedDetails.odometer?.toLocaleString()} km` },
-                  { l: 'Distance',      v: selectedDetails.distanceTravelled > 0 ? `${selectedDetails.distanceTravelled} km` : '—' },
-                  { l: 'Mileage',       v: selectedDetails.mileage > 0 ? `${selectedDetails.mileage} km/${selectedDetails.fuelType === 'Electric' ? 'kWh' : 'L'}` : '—' },
-                  { l: 'Cost per KM',   v: selectedDetails.costPerKm > 0 ? `₹${selectedDetails.costPerKm}` : '—' },
-                  { l: 'Notes',         v: selectedDetails.notes || '—' },
+                  { l: 'Vehicle', v: selectedDetails.vehicleName },
+                  { l: 'Date', v: selectedDetails.date },
+                  { l: 'Fuel Type', v: selectedDetails.fuelType },
+                  { l: 'Station', v: selectedDetails.station },
+                  { l: 'Quantity', v: `${selectedDetails.quantity} ${selectedDetails.fuelType === 'Electric' ? 'kWh' : 'L'}` },
+                  { l: 'Total Cost', v: formatINR(selectedDetails.cost) },
+                  { l: 'Price/Litre', v: `₹${selectedDetails.pricePerLitre}` },
+                  { l: 'Odometer', v: `${selectedDetails.odometer?.toLocaleString()} km` },
+                  { l: 'Distance', v: selectedDetails.distanceTravelled > 0 ? `${selectedDetails.distanceTravelled} km` : '—' },
+                  { l: 'Mileage', v: selectedDetails.mileage > 0 ? `${selectedDetails.mileage} km/${selectedDetails.fuelType === 'Electric' ? 'kWh' : 'L'}` : '—' },
+                  { l: 'Cost per KM', v: selectedDetails.costPerKm > 0 ? `₹${selectedDetails.costPerKm}` : '—' },
+                  { l: 'Notes', v: selectedDetails.notes || '—' },
                 ].map(row => (
                   <View key={row.l} style={styles.detailRow}>
                     <Text style={styles.detailLabel}>{row.l}</Text>
@@ -537,10 +550,10 @@ const styles = StyleSheet.create({
 
   // Header
   header: { backgroundColor: '#7F1D1D', paddingTop: 54, paddingBottom: 16, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, flexShrink: 1, marginRight: 12 },
   backBtn: { padding: 4 },
   backArrow: { fontSize: 22, color: '#FFFFFF' },
-  headerTitle: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
+  headerTitle: { fontSize: 20, fontWeight: '900', color: '#FFFFFF', flex: 1, flexShrink: 1 },
 
   // Vehicle selector
   vehicleSelectorBar: { backgroundColor: '#FEF3C7', paddingVertical: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: '#FDE68A' },
